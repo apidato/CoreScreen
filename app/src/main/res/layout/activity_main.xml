@@ -27,6 +27,7 @@
             android:textColor="#FFFFFF"
             android:gravity="start"
             android:clickable="true"
+            android:padding="8dp"
             android:focusable="true" />
 
         <TextView
@@ -38,6 +39,7 @@
             android:textColor="#FFFFFF"
             android:textSize="14sp"
             android:fontFamily="sans-serif"
+            android:padding="8dp"
             android:gravity="end" />
     </LinearLayout>
 

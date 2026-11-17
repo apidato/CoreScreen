@@ -15,7 +15,7 @@
     <string name="default_reloj_bloqueo">00:00:00</string>
 
     <!-- Textos de ConfigActivity -->
-    <string name="cfg_volver">[ Volver ]</string>
+    <string name="cfg_volver"> Regresar </string>
     <string name="cfg_titulo">Configuración</string>
     <string name="cfg_paleta_colores">Paleta de colores</string>
     <string name="cfg_colores_rapidos">Colores rápidos:</string>

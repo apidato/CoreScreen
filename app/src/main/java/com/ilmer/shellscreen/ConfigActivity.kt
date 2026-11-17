@@ -20,6 +20,8 @@ import androidx.core.os.LocaleListCompat
 class ConfigActivity : AppCompatActivity() {
 
     private lateinit var rootLayoutConfig: LinearLayout
+    private lateinit var btnRegresarTop: TextView
+    private lateinit var txtTituloConfig: TextView
     private lateinit var inputColorFondo: EditText
     private lateinit var inputColorTexto: EditText
     private lateinit var inputColorWidget: EditText
@@ -51,7 +53,6 @@ class ConfigActivity : AppCompatActivity() {
     private val checksFavoritas = mutableListOf<CheckBox>()
     private val checksPantalla = mutableListOf<CheckBox>()
 
-    // Elementos de la UI que se adaptarán dinámicamente
     private lateinit var headersAcordeon: List<TextView>
     private lateinit var contentsAcordeon: List<LinearLayout>
     private lateinit var editsCampos: List<EditText>
@@ -68,15 +69,17 @@ class ConfigActivity : AppCompatActivity() {
         configurarPaletaRapida()
 
         cargarListaDeAplicacionesInstaladas()
-        cargarConfiguracionesUI() // Carga y aplica colores iniciales
+        cargarConfiguracionesUI()
 
-        findViewById<TextView>(R.id.btnRegresarTop).setOnClickListener { finish() }
+        btnRegresarTop.setOnClickListener { finish() }
         btnSeleccionarLauncher.setOnClickListener { startActivity(Intent(Settings.ACTION_HOME_SETTINGS)) }
         btnGuardar.setOnClickListener { guardarConfiguracion() }
     }
 
     private fun vincularVistas() {
         rootLayoutConfig = findViewById(R.id.rootLayoutConfig)
+        btnRegresarTop = findViewById(R.id.btnRegresarTop)
+        txtTituloConfig = findViewById(R.id.txtTituloConfig)
         inputColorFondo = findViewById(R.id.inputColorFondo)
         inputColorTexto = findViewById(R.id.inputColorTexto)
         inputColorWidget = findViewById(R.id.inputColorWidget)
@@ -233,6 +236,10 @@ class ConfigActivity : AppCompatActivity() {
                 setStroke(2, colorBordeTenue)
             }
 
+            // Aplicar el color de texto configurado al botón de regresar y al título superior
+            btnRegresarTop.setTextColor(colorBase)
+            txtTituloConfig.setTextColor(colorBase)
+
             // Aplicar a los headers y contenidos de acordeones
             for (header in headersAcordeon) {
                 header.background = drawableComponente.constantState?.newDrawable() as GradientDrawable
@@ -241,12 +248,11 @@ class ConfigActivity : AppCompatActivity() {
             for (content in contentsAcordeon) {
                 content.background = drawableComponente.constantState?.newDrawable() as GradientDrawable
             }
-            // Aplicar a los campos de texto EditText
             for (edit in editsCampos) {
                 edit.background = drawableComponente.constantState?.newDrawable() as GradientDrawable
                 edit.setTextColor(colorBase)
             }
-            // Aplicar a botones especiales
+
             btnSeleccionarLauncher.background = drawableComponente.constantState?.newDrawable() as GradientDrawable
             btnSeleccionarLauncher.setTextColor(colorBase)
 
