@@ -15,7 +15,7 @@
     <string name="default_reloj_bloqueo">00:00:00</string>
 
     <!-- Textos de ConfigActivity -->
-    <string name="cfg_volver"> Regresar </string>
+    <string name="cfg_volver">Regresar</string>
     <string name="cfg_titulo">Configuración</string>
     <string name="cfg_paleta_colores">Paleta de colores</string>
     <string name="cfg_colores_rapidos">Colores rápidos:</string>
@@ -32,18 +32,30 @@
     <string name="cfg_letra_mono">Mono</string>
     <string name="cfg_letra_sans">Sans</string>
     <string name="cfg_letra_serif">Serif</string>
-    <string name="cfg_bloqueo_titulo">Pantalla de bloqueo</string>
+    <string name="cfg_reloj_titulo">Reloj</string>
     <string name="cfg_tipo_reloj">Tipo de reloj:</string>
     <string name="cfg_reloj_digital">Digital</string>
     <string name="cfg_reloj_analogico">Manecillas</string>
-    <string name="cfg_mostrar_nombre">Mostrar nombre del dueño</string>
-    <string name="cfg_nombre_hint">Nombre del propietario</string>
+    <string name="cfg_bloqueo_titulo">Pantalla de bloqueo</string>
     <string name="cfg_mantener_despierto">Evitar que la pantalla se apague (No dormir)</string>
     <string name="cfg_btn_launcher">Establecer como launcher por defecto</string>
     <string name="cfg_btn_aplicar">Aplicar cambios</string>
     <string name="cfg_toast_max_favoritas">Solo 3 favoritas</string>
     <string name="cfg_toast_error_color">Error: Colores HTML inválidos</string>
     <string name="cfg_toast_aplicado">¡Configuración aplicada!</string>
+
+    <!-- Fondo personalizado: Color sólido, Imagen y Degradado -->
+    <string name="cfg_fondo_titulo">Fondo de pantalla</string>
+    <string name="cfg_tipo_fondo_label">Tipo de fondo:</string>
+    <string name="cfg_fondo_solido">Color sólido</string>
+    <string name="cfg_fondo_imagen">Imagen</string>
+    <string name="cfg_fondo_degradado">Degradado</string>
+    <string name="cfg_btn_elegir_imagen">Elegir imagen</string>
+    <string name="cfg_btn_quitar_imagen">Quitar imagen</string>
+    <string name="cfg_oscurecer_imagen_label">Oscurecer imagen:</string>
+    <string name="cfg_degradado_colores_label">Colores del degradado (2 o 3 hex):</string>
+    <string name="cfg_degradado_hint">Ej: #000000, #111827</string>
+    <string name="cfg_toast_error_degradado">Ingresa 2 o 3 colores hex válidos</string>
 
     <!-- Textos del Selector de Idioma en Config -->
     <string name="cfg_idioma_titulo">Idioma de la aplicación</string>
@@ -53,5 +65,4 @@
     <string name="cfg_idioma_pt">Português (Portugués)</string>
     <string name="cfg_idioma_de">Deutsch (Alemán)</string>
     <string name="cfg_idioma_fr">Français (Francés)</string>
-
 </resources>

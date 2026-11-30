@@ -1,77 +1,33 @@
-CoreScreen
+# CoreScreen
 
 [ 🇬🇧 English | 🇪🇸 Español ]
 
-🇬🇧 English
+---
 
-CoreScreen is a minimalist Android launcher focused on simplicity, zero visual noise, and a fluid user experience. Designed to deliver a clean, professional, and essential interface from the first touch.
+## 🇬🇧 English
 
-✨ Key Features
+**CoreScreen** is a minimalist Android launcher focused on simplicity, reduced visual noise, and a calm, battery-friendly experience. Designed to deliver a clean, essential, and responsive home interface from the first touch.
 
-Dynamic Multi-Language Support: Full runtime localization for English, Spanish, Portuguese, German, and French using AppCompatDelegate and LocaleListCompat. Users can choose their preferred language or follow the system default directly from the settings menu.
+### ✨ Key Features
 
-Minimalist Lock Screen: Personalized dynamic greetings (morning, afternoon, evening), clean date formatting, and a choice between a digital or a smooth analog clock (MinimalAnalogClockView).
+* **Dynamic Multi-Language Support:** Full runtime localization for English, Spanish, Portuguese, German, and French using `AppCompatDelegate` and `LocaleListCompat`. Users can select their preferred language or follow the system default directly from settings.
+* **Upgraded Digital & Constellation Analog Clocks:**
+    * **Digital Clock:** Larger primary hours and minutes (`HH:mm`) paired with compact seconds (`ss`) for clear at-a-glance reading.
+    * **Constellation Analog Clock (No Second Hand):** Custom `Canvas` clock featuring 12 subtle markers (larger cardinal points and smaller secondary points), smooth hour and minute hands, and a low-noise vanishing-marker logic every 5 seconds instead of a continuous second hand or heavy glow effects.
+* **Large Icon-Only Favorites & Accordion Search:** Pin up to 3 favorite apps rendered as larger, clean, icon-only shortcuts spaced evenly (`space-around`) with standard icon styling, paired with an accordion-style search bar that opens smoothly without forcing the keyboard open by default.
+* **Clean Quick-Action Controls:** Bottom-right floating action cluster for toggling all installed apps, opening the search bar, and accessing settings, without intrusive status bars or footer clutter.
+* **Flexible Customization & Lock Screen:** Built-in settings for solid, gradient, or darkened image backgrounds, color palettes (background, text/accent, widgets), custom list font sizes and families (`Plus Jakarta`, `Monospace`, `Sans-serif`, `Serif`), optional full-phone search, and a minimalist lock screen (`LockScreenActivity`) with dynamic greetings and clock options.
+* **Sleep-Compliant Refresh Behavior:** Updates clock views on a 1-second cadence only while visible and attached to the window, avoiding tight repaint loops and keeping normal screen sleep behavior intact.
 
-Custom Analog Clock (MinimalAnalogClockView): Optimized graphic component built with custom Canvas rendering, featuring smooth hands and a subtle second hand.
+### 🛠️ Technologies
 
-Monochromatic & Clean Design: High-contrast dark aesthetic with zero visual clutter, no signal bars, and no unnecessary footer branding.
+* **Language:** Kotlin
+* **Platform:** Android (`Activities`, `Intents`, `SharedPreferences`, Custom `View` / `Canvas` components, `ValueAnimator`)
+* **Architecture & UI:** `AppCompat`, Dynamic Runtime Locales, Immersive Sticky UI
 
-Flexible Customization: Built-in settings for color palettes (background, text/accent, widgets), custom list font sizes and font families (Monospace, Sans-serif, Serif), favorite apps pinning (up to 3), and an optional full-phone search mode.
+### 🚀 Installation & Usage
 
-Keep Screen Awake Option: Prevent screen timeout directly from preferences when needed.
+1. Clone the repository:
 
-🛠️ Technologies
-
-Language: Kotlin
-
-Platform: Android (Activities, Intents, SharedPreferences, Custom Views with Canvas)
-
-Architecture & UI: AppCompat, Dynamic Runtime Locales, Immersive Sticky UI
-
-🚀 Installation & Usage
-
-Clone the repository:
-
-git clone https://github.com/apidato/CoreScreen.git
-
-
-Open the project in Android Studio.
-
-Build, run, and set it as your default home application (launcher) via Android settings.
-
-🇪🇸 Español
-
-CoreScreen es un launcher minimalista para Android enfocado en la simplicidad, la ausencia de ruido visual y una interfaz fluida. Diseñado para ofrecer una experiencia limpia, profesional y esencial desde el primer toque.
-
-✨ Características Principales
-
-Soporte Multilenguaje Dinámico: Internacionalización completa en tiempo de ejecución para Español, Inglés, Portugués, Alemán y Francés utilizando AppCompatDelegate y LocaleListCompat. Los usuarios pueden elegir su idioma preferido o seguir el predeterminado del sistema directamente desde los ajustes.
-
-Pantalla de Bloqueo Minimalista: Saludos dinámicos personalizados (mañana, tarde, noche), formato de fecha limpio y selector entre reloj digital o analógico de manecillas (MinimalAnalogClockView).
-
-Reloj Analógico Personalizado (MinimalAnalogClockView): Componente gráfico optimizado mediante renderizado en Canvas, con manecillas suaves y un segundero sutil.
-
-Diseño Limpio y Monocromático: Estética oscura de alto contraste sin barras de estado intrusivas ni enlaces de marca o pie de página.
-
-Personalización Flexible: Ajustes integrados para paleta de colores (fondo, texto/acento, widgets), tamaño y tipo de fuente en listas (Monospace, Sans-serif, Serif), anclaje de apps favoritas (máx. 3) y modo de búsqueda global de aplicaciones en el teléfono.
-
-Opción "No Dormir": Evita que la pantalla se apague automáticamente configurándolo desde las preferencias.
-
-🛠️ Tecnologías
-
-Lenguaje: Kotlin
-
-Plataforma: Android (Activities, Intents, SharedPreferences, Vistas personalizadas con Canvas)
-
-Arquitectura y UI: AppCompat, Selector de Idioma Dinámico en Tiempo de Ejecución, Modo Inmersivo
-
-🚀 Instalación y Uso
-
-Clona el repositorio:
-
-git clone https://github.com/apidato/CoreScreen.git
-
-
-Abre el proyecto en Android Studio.
-
-Compila, ejecuta y estabelécelo como tu aplicación de inicio (launcher) predeterminada desde los ajustes del sistema.
+```bash
+git clone [https://github.com/apidato/CoreScreen.git](https://github.com/apidato/CoreScreen.git)

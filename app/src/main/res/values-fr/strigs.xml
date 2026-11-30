@@ -15,7 +15,7 @@
     <string name="default_reloj_bloqueo">00:00:00</string>
 
     <!-- Textos de ConfigActivity -->
-    <string name="cfg_volver"> Retour </string>
+    <string name="cfg_volver">Retour</string>
     <string name="cfg_titulo">Paramètres</string>
     <string name="cfg_paleta_colores">Palette de couleurs</string>
     <string name="cfg_colores_rapidos">Couleurs rapides :</string>
@@ -32,18 +32,30 @@
     <string name="cfg_letra_mono">Mono</string>
     <string name="cfg_letra_sans">Sans</string>
     <string name="cfg_letra_serif">Serif</string>
-    <string name="cfg_bloqueo_titulo">Écran de verrouillage</string>
+    <string name="cfg_reloj_titulo">Horloge</string>
     <string name="cfg_tipo_reloj">Type d\'horloge :</string>
     <string name="cfg_reloj_digital">Numérique</string>
     <string name="cfg_reloj_analogico">Aiguilles</string>
-    <string name="cfg_mostrar_nombre">Afficher le nom du propriétaire</string>
-    <string name="cfg_nombre_hint">Nom du propriétaire</string>
+    <string name="cfg_bloqueo_titulo">Écran de verrouillage</string>
     <string name="cfg_mantener_despierto">Empêcher l\'écran de s\'éteindre (Veille désactivée)</string>
     <string name="cfg_btn_launcher">Définir comme lanceur par défaut</string>
     <string name="cfg_btn_aplicar">Appliquer les modifications</string>
     <string name="cfg_toast_max_favoritas">Seulement 3 favoris autorisés</string>
     <string name="cfg_toast_error_color">Erreur : Couleurs HTML invalides</string>
     <string name="cfg_toast_aplicado">Configuration appliquée !</string>
+
+    <!-- Arrière-plan personnalisé : Couleur unie, Image et Dégradé -->
+    <string name="cfg_fondo_titulo">Fond d\'écran</string>
+    <string name="cfg_tipo_fondo_label">Type d\'arrière-plan :</string>
+    <string name="cfg_fondo_solido">Couleur unie</string>
+    <string name="cfg_fondo_imagen">Image</string>
+    <string name="cfg_fondo_degradado">Dégradé</string>
+    <string name="cfg_btn_elegir_imagen">Choisir une image</string>
+    <string name="cfg_btn_quitar_imagen">Supprimer l\'image</string>
+    <string name="cfg_oscurecer_imagen_label">Assombrir l\'image :</string>
+    <string name="cfg_degradado_colores_label">Couleurs du dégradé (2 ou 3 hex) :</string>
+    <string name="cfg_degradado_hint">Ex : #000000, #111827</string>
+    <string name="cfg_toast_error_degradado">Saisissez 2 ou 3 couleurs hex valides</string>
 
     <!-- Textos del Selector de Idioma en Config -->
     <string name="cfg_idioma_titulo">Langue de l\'application</string>
@@ -52,5 +64,5 @@
     <string name="cfg_idioma_en">Anglais (English)</string>
     <string name="cfg_idioma_pt">Portugais (Português)</string>
     <string name="cfg_idioma_de">Allemand (Deutsch)</string>
-    <string name="cfg_idioma_fr">Français</string>
+    <string name="cfg_idioma_fr">Français (Français)</string>
 </resources>

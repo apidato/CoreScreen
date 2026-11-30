@@ -15,7 +15,7 @@
     <string name="default_reloj_bloqueo">00:00:00</string>
 
     <!-- Textos de ConfigActivity -->
-    <string name="cfg_volver"> Zurück </string>
+    <string name="cfg_volver">Zurück</string>
     <string name="cfg_titulo">Einstellungen</string>
     <string name="cfg_paleta_colores">Farbpalette</string>
     <string name="cfg_colores_rapidos">Schnellfarben:</string>
@@ -32,18 +32,30 @@
     <string name="cfg_letra_mono">Mono</string>
     <string name="cfg_letra_sans">Sans</string>
     <string name="cfg_letra_serif">Serif</string>
-    <string name="cfg_bloqueo_titulo">Sperrbildschirm</string>
+    <string name="cfg_reloj_titulo">Uhr</string>
     <string name="cfg_tipo_reloj">Uhr-Typ:</string>
     <string name="cfg_reloj_digital">Digital</string>
     <string name="cfg_reloj_analogico">Zeiger</string>
-    <string name="cfg_mostrar_nombre">Namen des Besitzers anzeigen</string>
-    <string name="cfg_nombre_hint">Name des Besitzers</string>
+    <string name="cfg_bloqueo_titulo">Sperrbildschirm</string>
     <string name="cfg_mantener_despierto">Bildschirm wach halten (Nicht ausschalten)</string>
     <string name="cfg_btn_launcher">Als Standard-Launcher festlegen</string>
     <string name="cfg_btn_aplicar">Änderungen anwenden</string>
     <string name="cfg_toast_max_favoritas">Nur 3 Favoriten erlaubt</string>
     <string name="cfg_toast_error_color">Fehler: Ungültige HTML-Farben</string>
     <string name="cfg_toast_aplicado">Konfiguration angewendet!</string>
+
+    <!-- Benutzerdefinierter Hintergrund: Einfarbig, Bild und Farbverlauf -->
+    <string name="cfg_fondo_titulo">Hintergrundbild</string>
+    <string name="cfg_tipo_fondo_label">Hintergrundtyp:</string>
+    <string name="cfg_fondo_solido">Einfarbig</string>
+    <string name="cfg_fondo_imagen">Bild</string>
+    <string name="cfg_fondo_degradado">Farbverlauf</string>
+    <string name="cfg_btn_elegir_imagen">Bild wählen</string>
+    <string name="cfg_btn_quitar_imagen">Bild entfernen</string>
+    <string name="cfg_oscurecer_imagen_label">Bild abdunkeln:</string>
+    <string name="cfg_degradado_colores_label">Farbverlauf-Farben (2 oder 3 Hex):</string>
+    <string name="cfg_degradado_hint">Z.B.: #000000, #111827</string>
+    <string name="cfg_toast_error_degradado">Geben Sie 2 oder 3 gültige Hex-Farben ein</string>
 
     <!-- Textos del Selector de Idioma en Config -->
     <string name="cfg_idioma_titulo">App-Sprache</string>
