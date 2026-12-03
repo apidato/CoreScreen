@@ -44,6 +44,30 @@
     <string name="cfg_toast_error_color">Error: Colores HTML inválidos</string>
     <string name="cfg_toast_aplicado">¡Configuración aplicada!</string>
 
+    <!-- Sección de Íconos -->
+    <string name="cfg_iconos_titulo">Íconos</string>
+    <string name="cfg_estilo_iconos_label">Estilo de íconos:</string>
+    <string name="cfg_icono_ocultar">Ocultar</string>
+    <string name="cfg_icono_original">Original</string>
+    <string name="cfg_icono_corescreen">CoreScreen</string>
+    <string name="cfg_icono_android">Android</string>
+    <string name="cfg_tamano_icono_favorito_label">Tamaño de ícono favorito (dp):</string>
+    <string name="cfg_tamano_icono_favorito_hint">Ej: 84</string>
+    <string name="cfg_tamano_icono_visibles_label">Tamaño de ícono en apps visibles (dp):</string>
+    <string name="cfg_tamano_icono_visibles_hint">Ej: 40</string>
+    <string name="cfg_modo_vista_apps_label">Distribución de apps visibles:</string>
+    <string name="cfg_modo_lista">Lista con texto</string>
+    <string name="cfg_modo_solo_iconos">Solo íconos (nombre debajo)</string>
+    <string name="cfg_columnas_cuadricula_label">Columnas en cuadrícula (2 a 6):</string>
+    <string name="cfg_columnas_cuadricula_hint">Ej: 3</string>
+    <string name="cfg_usar_fondo_icono">Mostrar fondo detrás de cada ícono</string>
+    <string name="cfg_color_fondo_icono_label">Color de fondo del ícono:</string>
+    <string name="cfg_radio_fondo_icono_label">Radio de esquinas del ícono (0 a 32 dp):</string>
+    <string name="cfg_radio_fondo_icono_hint">Ej: 12</string>
+    <string name="cfg_toast_error_tamano_icono">Ingresa tamaños de ícono, columnas y radio válidos</string>
+    <string name="cfg_modo_solo_iconos_sin_texto">Solo íconos (sin nombre)</string>
+    <string name="cfg_color_texto_icono_label">Color del nombre / texto de app:</string>
+
     <!-- Fondo personalizado: Color sólido, Imagen y Degradado -->
     <string name="cfg_fondo_titulo">Fondo de pantalla</string>
     <string name="cfg_tipo_fondo_label">Tipo de fondo:</string>

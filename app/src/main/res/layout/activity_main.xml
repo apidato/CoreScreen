@@ -58,12 +58,12 @@
                 android:layout_height="wrap_content" />
         </LinearLayout>
 
-        <!-- HENDIDURA 3D ENTRE RELOJ Y FAVORITAS -->
+        <!-- SEPARADOR TIPO TRAZO DE PLUMA ENTRE RELOJ Y FAVORITAS -->
         <View
             android:id="@+id/separadorReloj"
             android:layout_width="match_parent"
-            android:layout_height="3dp"
-            android:layout_marginTop="10dp"
+            android:layout_height="6dp"
+            android:layout_marginTop="8dp"
             android:layout_marginBottom="16dp" />
 
         <!-- APPS FAVORITAS: ICONOS GRANDES CON ESPACIO TIPO SPACE-AROUND -->

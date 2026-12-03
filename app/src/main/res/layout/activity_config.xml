@@ -372,6 +372,273 @@
                     android:textSize="14sp" />
             </LinearLayout>
 
+            <!-- SECCIÓN: ÍCONOS -->
+            <TextView
+                android:id="@+id/headerIconos"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:padding="14dp"
+                android:text="@string/cfg_iconos_titulo"
+                android:textColor="#00FF00"
+                android:textSize="15sp" />
+
+            <LinearLayout
+                android:id="@+id/contentIconos"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="12dp"
+                android:orientation="vertical"
+                android:padding="14dp"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/lblEstiloIconos"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="6dp"
+                    android:text="@string/cfg_estilo_iconos_label"
+                    android:textColor="#CCCCCC"
+                    android:textSize="14sp" />
+
+                <RadioGroup
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="10dp"
+                    android:orientation="vertical">
+
+                    <RadioButton
+                        android:id="@+id/radioIconoOcultar"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:buttonTint="#00FF00"
+                        android:text="@string/cfg_icono_ocultar"
+                        android:textColor="#FFFFFF"
+                        android:textSize="14sp" />
+
+                    <RadioButton
+                        android:id="@+id/radioIconoOriginal"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:buttonTint="#00FF00"
+                        android:text="@string/cfg_icono_original"
+                        android:textColor="#FFFFFF"
+                        android:textSize="14sp" />
+
+                    <RadioButton
+                        android:id="@+id/radioIconoCoreScreen"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:buttonTint="#00FF00"
+                        android:text="@string/cfg_icono_corescreen"
+                        android:textColor="#FFFFFF"
+                        android:textSize="14sp" />
+
+                    <RadioButton
+                        android:id="@+id/radioIconoAndroid"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:buttonTint="#00FF00"
+                        android:text="@string/cfg_icono_android"
+                        android:textColor="#FFFFFF"
+                        android:textSize="14sp" />
+                </RadioGroup>
+
+                <TextView
+                    android:id="@+id/lblTamanoIconoFavorito"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="4dp"
+                    android:text="@string/cfg_tamano_icono_favorito_label"
+                    android:textColor="#CCCCCC"
+                    android:textSize="14sp" />
+
+                <EditText
+                    android:id="@+id/inputTamanoIconoFavorito"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="10dp"
+                    android:hint="@string/cfg_tamano_icono_favorito_hint"
+                    android:inputType="number"
+                    android:padding="12dp"
+                    android:singleLine="true"
+                    android:textColor="#00FF00"
+                    android:textColorHint="#777777"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/lblTamanoIconoVisibles"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="4dp"
+                    android:text="@string/cfg_tamano_icono_visibles_label"
+                    android:textColor="#CCCCCC"
+                    android:textSize="14sp" />
+
+                <EditText
+                    android:id="@+id/inputTamanoIconoVisibles"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="12dp"
+                    android:hint="@string/cfg_tamano_icono_visibles_hint"
+                    android:inputType="number"
+                    android:padding="12dp"
+                    android:singleLine="true"
+                    android:textColor="#00FF00"
+                    android:textColorHint="#777777"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/lblModoVistaApps"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="6dp"
+                    android:text="@string/cfg_modo_vista_apps_label"
+                    android:textColor="#CCCCCC"
+                    android:textSize="14sp" />
+
+                <RadioGroup
+                    android:id="@+id/grupoModoVistaApps"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="10dp"
+                    android:orientation="vertical">
+
+                    <RadioButton
+                        android:id="@+id/radioModoLista"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:buttonTint="#00FF00"
+                        android:text="@string/cfg_modo_lista"
+                        android:textColor="#FFFFFF"
+                        android:textSize="14sp" />
+
+                    <RadioButton
+                        android:id="@+id/radioModoSoloIconos"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:buttonTint="#00FF00"
+                        android:text="@string/cfg_modo_solo_iconos"
+                        android:textColor="#FFFFFF"
+                        android:textSize="14sp" />
+
+                    <RadioButton
+                        android:id="@+id/radioModoSoloIconosSinTexto"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:buttonTint="#00FF00"
+                        android:text="@string/cfg_modo_solo_iconos_sin_texto"
+                        android:textColor="#FFFFFF"
+                        android:textSize="14sp" />
+                </RadioGroup>
+
+                <!-- OPCIONES DE CUADRÍCULA, FONDO DE ÍCONO Y COLOR DE TEXTO -->
+                <LinearLayout
+                    android:id="@+id/panelSoloIconos"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:id="@+id/lblColumnasCuadricula"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="4dp"
+                        android:text="@string/cfg_columnas_cuadricula_label"
+                        android:textColor="#CCCCCC"
+                        android:textSize="14sp" />
+
+                    <EditText
+                        android:id="@+id/inputColumnasCuadricula"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="10dp"
+                        android:hint="@string/cfg_columnas_cuadricula_hint"
+                        android:inputType="number"
+                        android:padding="12dp"
+                        android:singleLine="true"
+                        android:textColor="#00FF00"
+                        android:textColorHint="#777777"
+                        android:textSize="14sp" />
+
+                    <CheckBox
+                        android:id="@+id/checkUsarFondoIcono"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="8dp"
+                        android:buttonTint="#00FF00"
+                        android:text="@string/cfg_usar_fondo_icono"
+                        android:textColor="#FFFFFF"
+                        android:textSize="14sp" />
+
+                    <TextView
+                        android:id="@+id/lblColorFondoIcono"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="6dp"
+                        android:text="@string/cfg_color_fondo_icono_label"
+                        android:textColor="#CCCCCC"
+                        android:textSize="14sp" />
+
+                    <TextView
+                        android:id="@+id/btnElegirColorFondoIcono"
+                        android:layout_width="match_parent"
+                        android:layout_height="44dp"
+                        android:layout_marginBottom="10dp"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center_vertical|end"
+                        android:paddingHorizontal="14dp"
+                        android:text="#161B24"
+                        android:textSize="14sp" />
+
+                    <TextView
+                        android:id="@+id/lblRadioFondoIcono"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="4dp"
+                        android:text="@string/cfg_radio_fondo_icono_label"
+                        android:textColor="#CCCCCC"
+                        android:textSize="14sp" />
+
+                    <EditText
+                        android:id="@+id/inputRadioFondoIcono"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="10dp"
+                        android:hint="@string/cfg_radio_fondo_icono_hint"
+                        android:inputType="number"
+                        android:padding="12dp"
+                        android:singleLine="true"
+                        android:textColor="#00FF00"
+                        android:textColorHint="#777777"
+                        android:textSize="14sp" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/lblColorTextoIcono"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="6dp"
+                    android:text="@string/cfg_color_texto_icono_label"
+                    android:textColor="#CCCCCC"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/btnElegirColorTextoIcono"
+                    android:layout_width="match_parent"
+                    android:layout_height="44dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical|end"
+                    android:paddingHorizontal="14dp"
+                    android:text="#FFFFFF"
+                    android:textSize="14sp" />
+            </LinearLayout>
+
             <!-- SECCIÓN: APPS FAVORITAS -->
             <TextView
                 android:id="@+id/headerFavoritas"

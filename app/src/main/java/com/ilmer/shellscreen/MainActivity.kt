@@ -11,12 +11,9 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
-import android.graphics.ColorMatrix
-import android.graphics.ColorMatrixColorFilter
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.Rect
-import android.graphics.Shader
 import android.graphics.Typeface
 import android.graphics.drawable.AdaptiveIconDrawable
 import android.graphics.drawable.BitmapDrawable
@@ -28,10 +25,12 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.text.Editable
+import android.text.TextUtils
 import android.text.TextWatcher
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
+import android.view.ViewGroup
 import android.view.WindowManager
 import android.view.animation.DecelerateInterpolator
 import android.view.inputmethod.InputMethodManager
@@ -64,6 +63,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var contenedorReloj: LinearLayout
     private lateinit var txtRelojWidget: View
     private lateinit var separadorReloj: View
+    private var separadorFavoritas: View? = null
     private lateinit var contenedorFavoritas: LinearLayout
     private lateinit var txtFechaWidget: TextView
     private lateinit var contenedorBuscador: LinearLayout
@@ -80,6 +80,15 @@ class MainActivity : AppCompatActivity() {
     private var colorFondo = "#000000"
     private var colorTexto = "#00FF00"
     private var colorWidget = "#FFFFFF"
+    private var estiloIconos = "corescreen"
+    private var tamanoIconoFavoritoDp = 84
+    private var tamanoIconoVisiblesDp = 40
+    private var modoVistaApps = "lista"
+    private var columnasCuadricula = 3
+    private var usarFondoIcono = true
+    private var colorFondoIcono = "#161B24"
+    private var radioFondoIconoDp = 12
+    private var colorTextoIcono = "#FFFFFF"
     private var tipoFondo = "solido"
     private var rutaImagenFondo = ""
     private var oscurecerImagen = 45
@@ -88,7 +97,13 @@ class MainActivity : AppCompatActivity() {
     private var buscarEnTodas = false
     private var appsFavoritas = setOf<String>()
     private var appsPantalla = setOf<String>()
-    private var todasLasAppsInstaladas = mapOf<String, Pair<String, Drawable>>()
+    private var todasLasAppsInstaladas = mapOf<String, AppEntry>()
+
+    private data class AppEntry(
+        val packageName: String,
+        val rawIcon: Drawable,
+        val foregroundIcon: Drawable
+    )
 
     private var tamanoFuenteListas = 14f
     private lateinit var fuenteJakartaRegular: Typeface
@@ -263,6 +278,14 @@ class MainActivity : AppCompatActivity() {
         ).toInt()
     }
 
+    private fun dpToPxFloat(dp: Float): Float {
+        return TypedValue.applyDimension(
+            TypedValue.COMPLEX_UNIT_DIP,
+            dp,
+            resources.displayMetrics
+        )
+    }
+
     private fun colorTenueWidget(colorWidgetBase: Int): Int {
         return Color.argb(
             150,
@@ -389,37 +412,30 @@ class MainActivity : AppCompatActivity() {
         return BitmapDrawable(resources, bmp)
     }
 
-    private fun crearDrawableHendidura3D(colorLuz: Int): Drawable {
-        val alturaPx = dpToPx(3).coerceAtLeast(3)
-        val bmp = Bitmap.createBitmap(16, alturaPx, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bmp)
-
-        val sombraSuperior = Paint().apply {
-            color = Color.argb(175, 0, 0, 0)
-            style = Paint.Style.FILL
-        }
-        val centroSurco = Paint().apply {
-            color = Color.argb(38, 0, 0, 0)
-            style = Paint.Style.FILL
-        }
-        val luzBiselInferior = Paint().apply {
-            color = Color.argb(
-                52,
-                Color.red(colorLuz),
-                Color.green(colorLuz),
-                Color.blue(colorLuz)
-            )
-            style = Paint.Style.FILL
+    private fun actualizarSeparadorPluma(colorWidgetBase: Int) {
+        val parent = separadorReloj.parent as? LinearLayout ?: return
+        val indice = parent.indexOfChild(separadorReloj)
+        val lp = separadorReloj.layoutParams ?: LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            dpToPx(6)
+        ).apply {
+            topMargin = dpToPx(8)
+            bottomMargin = dpToPx(16)
         }
 
-        val tercio = alturaPx / 3f
-        canvas.drawRect(0f, 0f, 16f, tercio, sombraSuperior)
-        canvas.drawRect(0f, tercio, 16f, tercio * 2f, centroSurco)
-        canvas.drawRect(0f, tercio * 2f, 16f, alturaPx.toFloat(), luzBiselInferior)
+        if (indice >= 0) {
+            parent.removeViewAt(indice)
+        }
 
-        return BitmapDrawable(resources, bmp).apply {
-            tileModeX = Shader.TileMode.REPEAT
-            tileModeY = Shader.TileMode.CLAMP
+        separadorReloj = LineaTrazoPlumaView(this, colorWidgetBase, alfa = 65).apply {
+            id = R.id.separadorReloj
+            layoutParams = lp
+        }
+
+        if (indice >= 0) {
+            parent.addView(separadorReloj, indice)
+        } else {
+            parent.addView(separadorReloj)
         }
     }
 
@@ -494,28 +510,120 @@ class MainActivity : AppCompatActivity() {
         val mainIntent = Intent(Intent.ACTION_MAIN, null).apply { addCategory(Intent.CATEGORY_LAUNCHER) }
         val resolveInfos = pm.queryIntentActivities(mainIntent, 0)
 
-        val mapaTemporal = mutableMapOf<String, Pair<String, Drawable>>()
+        val mapaTemporal = mutableMapOf<String, AppEntry>()
         for (info in resolveInfos) {
             val nombre = info.loadLabel(pm).toString()
             val paquete = info.activityInfo.packageName
             val rawIcon = info.loadIcon(pm)
 
-            val iconoLimpio = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && rawIcon is AdaptiveIconDrawable) {
+            val foregroundIcon = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && rawIcon is AdaptiveIconDrawable) {
                 rawIcon.foreground ?: rawIcon
             } else {
                 rawIcon
             }
 
-            mapaTemporal[nombre] = Pair(paquete, iconoLimpio)
+            mapaTemporal[nombre] = AppEntry(
+                packageName = paquete,
+                rawIcon = rawIcon,
+                foregroundIcon = foregroundIcon
+            )
         }
         todasLasAppsInstaladas = mapaTemporal.toSortedMap(String.CASE_INSENSITIVE_ORDER)
     }
 
-    private fun crearIconoMinimalistaSinFondo(
+    private fun normalizarTamanoUniforme(
         source: Drawable?,
-        colorDestino: Int,
-        suavizadoFavorita: Boolean = false
+        targetPx: Int,
+        recortarPaddingTransparente: Boolean
     ): Drawable? {
+        if (source == null || targetPx <= 0) return null
+
+        val renderSize = max(128, targetPx * 2)
+        val bmp = Bitmap.createBitmap(renderSize, renderSize, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bmp)
+        val drawableCopia = source.constantState?.newDrawable()?.mutate() ?: source
+        drawableCopia.setBounds(0, 0, renderSize, renderSize)
+        drawableCopia.draw(canvas)
+
+        if (!recortarPaddingTransparente) {
+            val escalado = Bitmap.createScaledBitmap(bmp, targetPx, targetPx, true)
+            bmp.recycle()
+            return BitmapDrawable(resources, escalado)
+        }
+
+        val pixels = IntArray(renderSize * renderSize)
+        bmp.getPixels(pixels, 0, renderSize, 0, 0, renderSize, renderSize)
+
+        var minX = renderSize
+        var minY = renderSize
+        var maxX = -1
+        var maxY = -1
+
+        for (y in 0 until renderSize) {
+            val row = y * renderSize
+            for (x in 0 until renderSize) {
+                if (Color.alpha(pixels[row + x]) > 20) {
+                    if (x < minX) minX = x
+                    if (y < minY) minY = y
+                    if (x > maxX) maxX = x
+                    if (y > maxY) maxY = y
+                }
+            }
+        }
+
+        if (maxX <= minX || maxY <= minY) {
+            val escalado = Bitmap.createScaledBitmap(bmp, targetPx, targetPx, true)
+            bmp.recycle()
+            return BitmapDrawable(resources, escalado)
+        }
+
+        val cropW = maxX - minX + 1
+        val cropH = maxY - minY + 1
+        val recortado = Bitmap.createBitmap(bmp, minX, minY, cropW, cropH)
+        bmp.recycle()
+
+        val resultado = Bitmap.createBitmap(targetPx, targetPx, Bitmap.Config.ARGB_8888)
+        val resCanvas = Canvas(resultado)
+
+        val cajaUtil = targetPx * 0.88f
+        val escala = min(cajaUtil / cropW.toFloat(), cajaUtil / cropH.toFloat())
+        val drawW = cropW * escala
+        val drawH = cropH * escala
+        val left = (targetPx - drawW) / 2f
+        val top = (targetPx - drawH) / 2f
+        val dst = Rect(left.toInt(), top.toInt(), (left + drawW).toInt(), (top + drawH).toInt())
+
+        resCanvas.drawBitmap(recortado, null, dst, Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG))
+        recortado.recycle()
+
+        return BitmapDrawable(resources, resultado)
+    }
+
+    private fun prepararIconoSegunEstilo(entry: AppEntry?, colorDestino: Int, tamanoPx: Int): Drawable? {
+        if (entry == null || estiloIconos == "ocultar") return null
+        return when (estiloIconos) {
+            "android" -> normalizarTamanoUniforme(
+                source = entry.rawIcon,
+                targetPx = tamanoPx,
+                recortarPaddingTransparente = false
+            )
+            "original" -> normalizarTamanoUniforme(
+                source = entry.foregroundIcon,
+                targetPx = tamanoPx,
+                recortarPaddingTransparente = true
+            )
+            else -> {
+                val estilizado = crearIconoColorTexto(entry.foregroundIcon, colorDestino)
+                normalizarTamanoUniforme(
+                    source = estilizado,
+                    targetPx = tamanoPx,
+                    recortarPaddingTransparente = true
+                )
+            }
+        }
+    }
+
+    private fun crearIconoColorTexto(source: Drawable?, colorDestino: Int): Drawable? {
         if (source == null) return null
 
         val size = 128
@@ -530,9 +638,22 @@ class MainActivity : AppCompatActivity() {
         bmp.getPixels(pixels, 0, size, 0, 0, size, size)
 
         var opacos = 0
+        var sumaLum = 0.0
         for (p in pixels) {
-            if (Color.alpha(p) > 200) opacos++
+            val a = Color.alpha(p)
+            if (a > 30) {
+                opacos++
+                val lum = 0.2126 * Color.red(p) + 0.7152 * Color.green(p) + 0.0722 * Color.blue(p)
+                sumaLum += lum
+            }
         }
+
+        if (opacos == 0) {
+            bmp.recycle()
+            return null
+        }
+
+        val lumPromedio = (sumaLum / opacos).toFloat()
 
         val esBloqueSolido = opacos > totalPixeles * 0.65f
         if (esBloqueSolido) {
@@ -540,7 +661,7 @@ class MainActivity : AppCompatActivity() {
             val rBg = Color.red(colorFondoBloque)
             val gBg = Color.green(colorFondoBloque)
             val bBg = Color.blue(colorFondoBloque)
-            val tolerancia = 42
+            val tolerancia = 36
 
             for (i in pixels.indices) {
                 val p = pixels[i]
@@ -553,56 +674,96 @@ class MainActivity : AppCompatActivity() {
                     }
                 }
             }
-            bmp.setPixels(pixels, 0, size, 0, 0, size, size)
         }
 
-        val factorIntensidad = if (suavizadoFavorita) 0.68f else 0.86f
-        val rTarget = (Color.red(colorDestino) / 255f) * factorIntensidad
-        val gTarget = (Color.green(colorDestino) / 255f) * factorIntensidad
-        val bTarget = (Color.blue(colorDestino) / 255f) * factorIntensidad
+        var sumaDiffVecinos = 0.0
+        var muestrasVecinos = 0
+        for (y in 1 until size - 1) {
+            val rowOffset = y * size
+            for (x in 1 until size - 1) {
+                val idx = rowOffset + x
+                val p = pixels[idx]
+                if (Color.alpha(p) <= 30) continue
 
-        val grayscale = ColorMatrix().apply { setSaturation(0f) }
+                val lumC = 0.2126f * Color.red(p) + 0.7152f * Color.green(p) + 0.0722f * Color.blue(p)
+                val pDer = pixels[idx + 1]
+                val pAbajo = pixels[idx + size]
 
-        val escala = if (suavizadoFavorita) 0.58f else 0.69f
-        val offset = if (suavizadoFavorita) 42f else 35f
-        val alphaFactor = if (suavizadoFavorita) 0.78f else 1f
-        val tonoBalanceado = ColorMatrix(
-            floatArrayOf(
-                escala, 0f, 0f, 0f, offset,
-                0f, escala, 0f, 0f, offset,
-                0f, 0f, escala, 0f, offset,
-                0f, 0f, 0f, alphaFactor, 0f
-            )
-        )
+                if (Color.alpha(pDer) > 30) {
+                    val lumD = 0.2126f * Color.red(pDer) + 0.7152f * Color.green(pDer) + 0.0722f * Color.blue(pDer)
+                    sumaDiffVecinos += abs(lumC - lumD)
+                    muestrasVecinos++
+                }
+                if (Color.alpha(pAbajo) > 30) {
+                    val lumA = 0.2126f * Color.red(pAbajo) + 0.7152f * Color.green(pAbajo) + 0.0722f * Color.blue(pAbajo)
+                    sumaDiffVecinos += abs(lumC - lumA)
+                    muestrasVecinos++
+                }
+            }
+        }
 
-        val tintMatrix = ColorMatrix(
-            floatArrayOf(
-                rTarget, 0f, 0f, 0f, 0f,
-                0f, gTarget, 0f, 0f, 0f,
-                0f, 0f, bTarget, 0f, 0f,
-                0f, 0f, 0f, 1f, 0f
-            )
-        )
+        val gradientePromedio = if (muestrasVecinos > 0) (sumaDiffVecinos / muestrasVecinos).toFloat() else 0f
+        val variacionRelativa = (gradientePromedio / 22f).coerceIn(0f, 1f)
+        val pisoBase = 0.80f - (variacionRelativa * 0.38f)
+        val rangoRealce = 1.0f - pisoBase
 
-        val finalMatrix = ColorMatrix().apply {
-            postConcat(grayscale)
-            postConcat(tonoBalanceado)
-            postConcat(tintMatrix)
+        val rOut = Color.red(colorDestino)
+        val gOut = Color.green(colorDestino)
+        val bOut = Color.blue(colorDestino)
+
+        val salida = IntArray(totalPixeles)
+        for (i in pixels.indices) {
+            val p = pixels[i]
+            val a = Color.alpha(p)
+            if (a <= 15) {
+                salida[i] = Color.TRANSPARENT
+                continue
+            }
+
+            val x = i % size
+            val y = i / size
+            val r = Color.red(p)
+            val g = Color.green(p)
+            val b = Color.blue(p)
+            val lum = 0.2126f * r + 0.7152f * g + 0.0722f * b
+            val maxC = max(r, max(g, b)).toFloat()
+            val minC = min(r, min(g, b)).toFloat()
+            val sat = if (maxC > 0f) (maxC - minC) / maxC else 0f
+
+            var bordeLocal = 0f
+            if (x + 1 < size) {
+                val pDer = pixels[i + 1]
+                if (Color.alpha(pDer) > 30) {
+                    val lumD = 0.2126f * Color.red(pDer) + 0.7152f * Color.green(pDer) + 0.0722f * Color.blue(pDer)
+                    bordeLocal = max(bordeLocal, abs(lum - lumD) / 85f)
+                }
+            }
+            if (y + 1 < size) {
+                val pAbajo = pixels[i + size]
+                if (Color.alpha(pAbajo) > 30) {
+                    val lumA = 0.2126f * Color.red(pAbajo) + 0.7152f * Color.green(pAbajo) + 0.0722f * Color.blue(pAbajo)
+                    bordeLocal = max(bordeLocal, abs(lum - lumA) / 85f)
+                }
+            }
+
+            val diffLum = abs(lum - lumPromedio) / 220f
+            val detalleScore = ((bordeLocal * 1.15f) + (diffLum * 0.95f) + (sat * 0.45f)).coerceIn(0f, 1f)
+
+            val factorTono = pisoBase + (detalleScore * rangoRealce)
+            val alphaFinal = ((a / 255f) * factorTono * 255f).toInt().coerceIn(0, 255)
+
+            salida[i] = Color.argb(alphaFinal, rOut, gOut, bOut)
         }
 
         val resultado = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
-        val resCanvas = Canvas(resultado)
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            colorFilter = ColorMatrixColorFilter(finalMatrix)
-        }
-        resCanvas.drawBitmap(bmp, 0f, 0f, paint)
+        resultado.setPixels(salida, 0, size, 0, 0, size, size)
         bmp.recycle()
 
         return BitmapDrawable(resources, resultado)
     }
 
     private fun abrirApp(nombreApp: String) {
-        val paquete = todasLasAppsInstaladas[nombreApp]?.first
+        val paquete = todasLasAppsInstaladas[nombreApp]?.packageName
         if (paquete != null) {
             val intent = packageManager.getLaunchIntentForPackage(paquete)
             if (intent != null) {
@@ -619,6 +780,15 @@ class MainActivity : AppCompatActivity() {
         colorFondo = prefs.getString("colorFondo", "#000000") ?: "#000000"
         colorTexto = prefs.getString("colorTexto", "#00FF00") ?: "#00FF00"
         colorWidget = prefs.getString("colorWidget", "#FFFFFF") ?: "#FFFFFF"
+        estiloIconos = prefs.getString("estiloIconos", "corescreen") ?: "corescreen"
+        tamanoIconoFavoritoDp = prefs.getInt("tamanoIconoFavorito", 84).coerceIn(24, 160)
+        tamanoIconoVisiblesDp = prefs.getInt("tamanoIconoVisibles", 40).coerceIn(16, 120)
+        modoVistaApps = prefs.getString("modoVistaApps", "lista") ?: "lista"
+        columnasCuadricula = prefs.getInt("columnasCuadricula", 3).coerceIn(2, 6)
+        usarFondoIcono = prefs.getBoolean("usarFondoIcono", true)
+        colorFondoIcono = prefs.getString("colorFondoIcono", "#161B24") ?: "#161B24"
+        radioFondoIconoDp = prefs.getInt("radioFondoIcono", 12).coerceIn(0, 32)
+        colorTextoIcono = prefs.getString("colorTextoIcono", "#FFFFFF") ?: "#FFFFFF"
         tipoFondo = prefs.getString("tipoFondo", "solido") ?: "solido"
         rutaImagenFondo = prefs.getString("rutaImagenFondo", "") ?: ""
         oscurecerImagen = prefs.getInt("oscurecerImagen", 45).coerceIn(0, 90)
@@ -650,7 +820,6 @@ class MainActivity : AppCompatActivity() {
             val colorWidgetParsed = Color.parseColor(colorWidget)
             val colorWidgetTenue = colorTenueWidget(colorWidgetParsed)
             val colorFondoDeseado = Color.parseColor(colorFondo)
-            val colorBordeTenue = Color.argb(80, Color.red(colorBase), Color.green(colorBase), Color.blue(colorBase))
 
             when (tipoFondo) {
                 "imagen" -> {
@@ -669,7 +838,7 @@ class MainActivity : AppCompatActivity() {
                 }
             }
 
-            separadorReloj.background = crearDrawableHendidura3D(colorWidgetParsed)
+            actualizarSeparadorPluma(colorWidgetParsed)
 
             txtBateria.setTextColor(colorWidgetParsed)
             txtBateria.setTypeface(familiaFuente, Typeface.NORMAL)
@@ -690,14 +859,30 @@ class MainActivity : AppCompatActivity() {
             btnIconConfig.background = null
 
             inputTerminal.setTextColor(colorBase)
+            inputTerminal.setHintTextColor(
+                Color.argb(120, Color.red(colorBase), Color.green(colorBase), Color.blue(colorBase))
+            )
             inputTerminal.setTypeface(familiaFuente, Typeface.NORMAL)
             inputTerminal.textSize = tamanoFuenteListas
 
+            val fondoSemiTransparente = Color.argb(
+                28,
+                Color.red(colorBase),
+                Color.green(colorBase),
+                Color.blue(colorBase)
+            )
+            val bordeFinoSemitransparente = Color.argb(
+                75,
+                Color.red(colorBase),
+                Color.green(colorBase),
+                Color.blue(colorBase)
+            )
+
             val drawableBuscador = GradientDrawable().apply {
                 shape = GradientDrawable.RECTANGLE
-                cornerRadius = 24f
-                setColor(colorFondoDeseado)
-                setStroke(2, colorBordeTenue)
+                cornerRadius = dpToPxFloat(12f)
+                setColor(fondoSemiTransparente)
+                setStroke(dpToPx(1).coerceAtLeast(1), bordeFinoSemitransparente)
             }
             contenedorBuscador.background = drawableBuscador
         } catch (_: Exception) {
@@ -706,6 +891,14 @@ class MainActivity : AppCompatActivity() {
 
     private fun renderizarBarraFavoritas() {
         contenedorFavoritas.removeAllViews()
+
+        val parent = contenedorFavoritas.parent as? LinearLayout
+        val indiceFavoritas = parent?.indexOfChild(contenedorFavoritas) ?: -1
+
+        separadorFavoritas?.let { vistaAnterior ->
+            (vistaAnterior.parent as? ViewGroup)?.removeView(vistaAnterior)
+        }
+        separadorFavoritas = null
 
         val listaFavs = todasLasAppsInstaladas.keys
             .filter { appsFavoritas.contains(it) }
@@ -725,22 +918,39 @@ class MainActivity : AppCompatActivity() {
             Color.WHITE
         }
 
-        val tamanoIconoPx = dpToPx(84)
+        val colorWidgetParsed = try {
+            Color.parseColor(colorWidget)
+        } catch (_: Exception) {
+            Color.WHITE
+        }
 
-        fun crearVistaIconoFavorita(nombreApp: String): ImageView {
-            val icono = crearIconoMinimalistaSinFondo(
-                source = todasLasAppsInstaladas[nombreApp]?.second,
-                colorDestino = colorBase,
-                suavizadoFavorita = false
-            )
-            return ImageView(this).apply {
-                setImageDrawable(icono)
-                scaleType = ImageView.ScaleType.FIT_CENTER
-                contentDescription = nombreApp
-                isClickable = true
-                isFocusable = true
-                layoutParams = LinearLayout.LayoutParams(tamanoIconoPx, tamanoIconoPx)
-                setOnClickListener { abrirApp(nombreApp) }
+        val tamanoIconoPx = dpToPx(tamanoIconoFavoritoDp)
+
+        fun crearVistaFavorita(nombreApp: String): View {
+            val icono = prepararIconoSegunEstilo(todasLasAppsInstaladas[nombreApp], colorBase, tamanoIconoPx)
+            return if (estiloIconos == "ocultar" || icono == null) {
+                TextView(this).apply {
+                    text = nombreApp
+                    textSize = tamanoFuenteListas + 1f
+                    setTypeface(familiaFuente, Typeface.NORMAL)
+                    setTextColor(colorBase)
+                    gravity = Gravity.CENTER
+                    maxLines = 1
+                    isClickable = true
+                    isFocusable = true
+                    setPadding(dpToPx(6), dpToPx(10), dpToPx(6), dpToPx(10))
+                    setOnClickListener { abrirApp(nombreApp) }
+                }
+            } else {
+                ImageView(this).apply {
+                    setImageDrawable(icono)
+                    scaleType = ImageView.ScaleType.FIT_CENTER
+                    contentDescription = nombreApp
+                    isClickable = true
+                    isFocusable = true
+                    layoutParams = LinearLayout.LayoutParams(tamanoIconoPx, tamanoIconoPx)
+                    setOnClickListener { abrirApp(nombreApp) }
+                }
             }
         }
 
@@ -754,8 +964,26 @@ class MainActivity : AppCompatActivity() {
 
         agregarEspaciadorFlexible()
         for (i in listaFavs.indices) {
-            contenedorFavoritas.addView(crearVistaIconoFavorita(listaFavs[i]))
+            contenedorFavoritas.addView(crearVistaFavorita(listaFavs[i]))
             agregarEspaciadorFlexible()
+        }
+
+        if (parent != null && indiceFavoritas >= 0) {
+            val lineaInferior = LineaTrazoPlumaView(
+                context = this,
+                colorWidget = colorWidgetParsed,
+                alfa = 65
+            ).apply {
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    dpToPx(5)
+                ).apply {
+                    topMargin = dpToPx(10)
+                    bottomMargin = dpToPx(12)
+                }
+            }
+            parent.addView(lineaInferior, indiceFavoritas + 1)
+            separadorFavoritas = lineaInferior
         }
     }
 
@@ -809,17 +1037,21 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun crearElementoApp(nombre: String): View {
+    private fun crearElementoAppLista(nombre: String): View {
         val colorBase = try {
             Color.parseColor(colorTexto)
         } catch (_: Exception) {
             Color.WHITE
         }
+        val colorEtiqueta = try {
+            Color.parseColor(colorTextoIcono)
+        } catch (_: Exception) {
+            colorBase
+        }
 
         val tamanoTextoApp = tamanoFuenteListas + 2f
-        val icono = crearIconoMinimalistaSinFondo(todasLasAppsInstaladas[nombre]?.second, colorBase)
-        val tamanoIconoDp = (tamanoTextoApp * 2.25f).toInt().coerceAtLeast(32)
-        val tamanoIconoPx = dpToPx(tamanoIconoDp)
+        val tamanoIconoPx = dpToPx(tamanoIconoVisiblesDp)
+        val icono = prepararIconoSegunEstilo(todasLasAppsInstaladas[nombre], colorBase, tamanoIconoPx)
 
         return LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -830,7 +1062,7 @@ class MainActivity : AppCompatActivity() {
             isFocusable = true
             setOnClickListener { abrirApp(nombre) }
 
-            if (icono != null) {
+            if (estiloIconos != "ocultar" && icono != null) {
                 val img = ImageView(this@MainActivity).apply {
                     setImageDrawable(icono)
                     scaleType = ImageView.ScaleType.FIT_CENTER
@@ -845,10 +1077,160 @@ class MainActivity : AppCompatActivity() {
                 text = nombre
                 textSize = tamanoTextoApp
                 setTypeface(familiaFuente, Typeface.NORMAL)
-                setTextColor(colorBase)
+                setTextColor(colorEtiqueta)
                 background = null
             }
             addView(tv)
+        }
+    }
+
+    private fun crearElementoSoloIcono(nombre: String, anchoCeldaPx: Int, mostrarNombre: Boolean): View {
+        val colorBase = try {
+            Color.parseColor(colorTexto)
+        } catch (_: Exception) {
+            Color.WHITE
+        }
+        val colorFondoCaja = try {
+            Color.parseColor(colorFondoIcono)
+        } catch (_: Exception) {
+            Color.parseColor("#161B24")
+        }
+        val colorEtiqueta = try {
+            Color.parseColor(colorTextoIcono)
+        } catch (_: Exception) {
+            Color.WHITE
+        }
+
+        val tamanoIconoPx = dpToPx(tamanoIconoVisiblesDp)
+        val paddingCajaPx = dpToPx(8)
+        val tamanoCajaPx = tamanoIconoPx + (paddingCajaPx * 2)
+        val icono = prepararIconoSegunEstilo(todasLasAppsInstaladas[nombre], colorBase, tamanoIconoPx)
+
+        return LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            layoutParams = LinearLayout.LayoutParams(anchoCeldaPx, LinearLayout.LayoutParams.WRAP_CONTENT)
+            setPadding(dpToPx(2), dpToPx(8), dpToPx(2), dpToPx(8))
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { abrirApp(nombre) }
+
+            val cajaIcono = FrameLayout(this@MainActivity).apply {
+                layoutParams = LinearLayout.LayoutParams(tamanoCajaPx, tamanoCajaPx).apply {
+                    gravity = Gravity.CENTER_HORIZONTAL
+                    bottomMargin = if (mostrarNombre) dpToPx(5) else 0
+                }
+                if (usarFondoIcono) {
+                    background = GradientDrawable().apply {
+                        shape = GradientDrawable.RECTANGLE
+                        cornerRadius = dpToPxFloat(radioFondoIconoDp.toFloat())
+                        setColor(colorFondoCaja)
+                    }
+                } else {
+                    background = null
+                }
+            }
+
+            if (estiloIconos != "ocultar" && icono != null) {
+                val img = ImageView(this@MainActivity).apply {
+                    setImageDrawable(icono)
+                    scaleType = ImageView.ScaleType.FIT_CENTER
+                    layoutParams = FrameLayout.LayoutParams(tamanoIconoPx, tamanoIconoPx, Gravity.CENTER)
+                }
+                cajaIcono.addView(img)
+            } else {
+                val inicial = TextView(this@MainActivity).apply {
+                    text = nombre.take(1).uppercase()
+                    textSize = tamanoFuenteListas + 2f
+                    setTypeface(familiaFuente, Typeface.NORMAL)
+                    setTextColor(colorEtiqueta)
+                    gravity = Gravity.CENTER
+                    layoutParams = FrameLayout.LayoutParams(
+                        FrameLayout.LayoutParams.MATCH_PARENT,
+                        FrameLayout.LayoutParams.MATCH_PARENT,
+                        Gravity.CENTER
+                    )
+                }
+                cajaIcono.addView(inicial)
+            }
+
+            addView(cajaIcono)
+
+            if (mostrarNombre) {
+                val tv = TextView(this@MainActivity).apply {
+                    text = nombre
+                    textSize = (tamanoFuenteListas - 2f).coerceAtLeast(10f)
+                    setTypeface(familiaFuente, Typeface.NORMAL)
+                    setTextColor(colorEtiqueta)
+                    gravity = Gravity.CENTER
+                    maxLines = 1
+                    ellipsize = TextUtils.TruncateAt.END
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    )
+                }
+                addView(tv)
+            }
+        }
+    }
+
+    private fun renderizarCuadriculaSoloIconos(apps: List<String>, mostrarNombre: Boolean) {
+        val cols = columnasCuadricula.coerceIn(2, 6)
+        val anchoDisponiblePx = (resources.displayMetrics.widthPixels - dpToPx(40)).coerceAtLeast(dpToPx(180))
+        val anchoCeldaPx = (anchoDisponiblePx / cols).coerceAtLeast(dpToPx(56))
+
+        var indice = 0
+        while (indice < apps.size) {
+            val fin = min(indice + cols, apps.size)
+            val filaApps = apps.subList(indice, fin)
+            val esFilaCompleta = filaApps.size == cols
+
+            val filaLayout = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                )
+            }
+
+            if (esFilaCompleta) {
+                for (i in filaApps.indices) {
+                    filaLayout.addView(crearElementoSoloIcono(filaApps[i], anchoCeldaPx, mostrarNombre))
+                    if (i < filaApps.lastIndex) {
+                        filaLayout.addView(
+                            View(this).apply {
+                                layoutParams = LinearLayout.LayoutParams(0, 1, 1f)
+                            }
+                        )
+                    }
+                }
+            } else {
+                filaLayout.addView(
+                    View(this).apply {
+                        layoutParams = LinearLayout.LayoutParams(0, 1, 1f)
+                    }
+                )
+                for (i in filaApps.indices) {
+                    filaLayout.addView(crearElementoSoloIcono(filaApps[i], anchoCeldaPx, mostrarNombre))
+                    if (i < filaApps.lastIndex) {
+                        filaLayout.addView(
+                            View(this).apply {
+                                layoutParams = LinearLayout.LayoutParams(dpToPx(8), 1)
+                            }
+                        )
+                    }
+                }
+                filaLayout.addView(
+                    View(this).apply {
+                        layoutParams = LinearLayout.LayoutParams(0, 1, 1f)
+                    }
+                )
+            }
+
+            layoutListaApps.addView(filaLayout)
+            indice = fin
         }
     }
 
@@ -894,13 +1276,19 @@ class MainActivity : AppCompatActivity() {
             return
         }
 
-        for (app in filtradas) {
-            val item = crearElementoApp(app)
-            item.layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            )
-            layoutListaApps.addView(item)
+        when (modoVistaApps) {
+            "solo_iconos" -> renderizarCuadriculaSoloIconos(filtradas, mostrarNombre = true)
+            "solo_iconos_sin_texto" -> renderizarCuadriculaSoloIconos(filtradas, mostrarNombre = false)
+            else -> {
+                for (app in filtradas) {
+                    val item = crearElementoAppLista(app)
+                    item.layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    )
+                    layoutListaApps.addView(item)
+                }
+            }
         }
     }
 
@@ -929,6 +1317,53 @@ class MainActivity : AppCompatActivity() {
     override fun onDestroy() {
         super.onDestroy()
         handler.removeCallbacks(runnableFecha)
+    }
+
+    private class LineaTrazoPlumaView(
+        context: Context,
+        colorWidget: Int,
+        alfa: Int = 65
+    ) : View(context) {
+
+        private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.argb(
+                alfa.coerceIn(0, 255),
+                Color.red(colorWidget),
+                Color.green(colorWidget),
+                Color.blue(colorWidget)
+            )
+            style = Paint.Style.FILL
+        }
+
+        private val path = Path()
+
+        override fun onDraw(canvas: Canvas) {
+            super.onDraw(canvas)
+            val w = width.toFloat()
+            val h = height.toFloat()
+            if (w <= 0f || h <= 0f) return
+
+            val cy = h / 2f
+            val mitadFin = dp(0.18f)
+            val mitadCentro = min(h * 0.25f, dp(0.65f))
+
+            path.reset()
+            path.moveTo(0f, cy - mitadFin)
+            path.quadTo(w * 0.5f, cy - mitadCentro, w, cy - mitadFin)
+            path.lineTo(w, cy + mitadFin)
+            path.quadTo(w * 0.5f, cy + mitadCentro, 0f, cy + mitadFin)
+            path.close()
+
+            canvas.drawPath(path, paint)
+        }
+
+        private fun dp(valor: Float): Float {
+            return TypedValue.applyDimension(
+                TypedValue.COMPLEX_UNIT_DIP,
+                valor,
+                resources.displayMetrics
+            )
+        }
     }
 
     private class RelojDigitalConSegundosChicos(

@@ -3,12 +3,12 @@
     <string name="app_name">CoreScreen</string>
     <string name="hint_buscar">Search app...</string>
     <string name="msg_sin_favoritos">No favorite apps (Configure in settings)</string>
-    <string name="msg_config_apps">Configure visible apps in Settings</string>
-    <string name="msg_sin_coincidencia">No applications match</string>
-    <string name="msg_error_abrir">Error opening application</string>
+    <string name="msg_config_apps">Configure your visible apps in Settings</string>
+    <string name="msg_sin_coincidencia">No matching apps</string>
+    <string name="msg_error_abrir">Error opening app</string>
     <string name="config_titulo">Settings</string>
 
-    <!-- LockScreen Texts -->
+    <!-- Lock Screen Texts -->
     <string name="saludo_manana">Good morning</string>
     <string name="saludo_tarde">Good afternoon</string>
     <string name="saludo_noche">Good evening</string>
@@ -17,34 +17,58 @@
     <!-- ConfigActivity Texts -->
     <string name="cfg_volver">Back</string>
     <string name="cfg_titulo">Settings</string>
-    <string name="cfg_paleta_colores">Color Palette</string>
+    <string name="cfg_paleta_colores">Color palette</string>
     <string name="cfg_colores_rapidos">Quick colors:</string>
     <string name="cfg_fondo_hex">Background (Hex):</string>
     <string name="cfg_texto_hex">Text / Accent (Hex):</string>
     <string name="cfg_widget_hex">Widget (Hex):</string>
     <string name="cfg_apps_favoritas">Favorite apps (Max 3)</string>
     <string name="cfg_apps_visibles">Visible apps on screen</string>
-    <string name="cfg_buscar_todas">Search and list all phone apps</string>
-    <string name="cfg_fuentes_titulo">Font size and style</string>
-    <string name="cfg_tamano_fuente_label">List text size (10 to 24 sp):</string>
+    <string name="cfg_buscar_todas">Search and list entire phone</string>
+    <string name="cfg_fuentes_titulo">Font size and typeface</string>
+    <string name="cfg_tamano_fuente_label">List size (10 to 24 sp):</string>
     <string name="cfg_tamano_hint">Ex: 14</string>
-    <string name="cfg_tipo_letra">Font family:</string>
+    <string name="cfg_tipo_letra">Typeface:</string>
     <string name="cfg_letra_mono">Mono</string>
     <string name="cfg_letra_sans">Sans</string>
     <string name="cfg_letra_serif">Serif</string>
     <string name="cfg_reloj_titulo">Clock</string>
     <string name="cfg_tipo_reloj">Clock type:</string>
     <string name="cfg_reloj_digital">Digital</string>
-    <string name="cfg_reloj_analogico">Analog (Hands)</string>
-    <string name="cfg_bloqueo_titulo">Lock Screen</string>
-    <string name="cfg_mantener_despierto">Keep screen awake (No sleep)</string>
+    <string name="cfg_reloj_analogico">Analog</string>
+    <string name="cfg_bloqueo_titulo">Lock screen</string>
+    <string name="cfg_mantener_despierto">Keep screen awake (Don\'t sleep)</string>
     <string name="cfg_btn_launcher">Set as default launcher</string>
     <string name="cfg_btn_aplicar">Apply changes</string>
-    <string name="cfg_toast_max_favoritas">Only 3 favorites allowed</string>
+    <string name="cfg_toast_max_favoritas">Up to 3 favorites only</string>
     <string name="cfg_toast_error_color">Error: Invalid HTML colors</string>
-    <string name="cfg_toast_aplicado">Configuration applied!</string>
+    <string name="cfg_toast_aplicado">Settings applied!</string>
 
-    <!-- Custom Background: Solid color, Image and Gradient -->
+    <!-- Icons Section -->
+    <string name="cfg_iconos_titulo">Icons</string>
+    <string name="cfg_estilo_iconos_label">Icon style:</string>
+    <string name="cfg_icono_ocultar">Hide</string>
+    <string name="cfg_icono_original">Original</string>
+    <string name="cfg_icono_corescreen">CoreScreen</string>
+    <string name="cfg_icono_android">Android</string>
+    <string name="cfg_tamano_icono_favorito_label">Favorite icon size (dp):</string>
+    <string name="cfg_tamano_icono_favorito_hint">Ex: 84</string>
+    <string name="cfg_tamano_icono_visibles_label">Visible apps icon size (dp):</string>
+    <string name="cfg_tamano_icono_visibles_hint">Ex: 40</string>
+    <string name="cfg_modo_vista_apps_label">Visible apps layout:</string>
+    <string name="cfg_modo_lista">List with text</string>
+    <string name="cfg_modo_solo_iconos">Icons only (label below)</string>
+    <string name="cfg_columnas_cuadricula_label">Grid columns (2 to 6):</string>
+    <string name="cfg_columnas_cuadricula_hint">Ex: 3</string>
+    <string name="cfg_usar_fondo_icono">Show background behind each icon</string>
+    <string name="cfg_color_fondo_icono_label">Icon background color:</string>
+    <string name="cfg_radio_fondo_icono_label">Icon corner radius (0 to 32 dp):</string>
+    <string name="cfg_radio_fondo_icono_hint">Ex: 12</string>
+    <string name="cfg_toast_error_tamano_icono">Enter valid icon sizes, columns, and radius</string>
+    <string name="cfg_modo_solo_iconos_sin_texto">Icons only (no label)</string>
+    <string name="cfg_color_texto_icono_label">App / icon label color:</string>
+
+    <!-- Custom Background: Solid Color, Image, and Gradient -->
     <string name="cfg_fondo_titulo">Wallpaper</string>
     <string name="cfg_tipo_fondo_label">Background type:</string>
     <string name="cfg_fondo_solido">Solid color</string>
@@ -52,17 +76,17 @@
     <string name="cfg_fondo_degradado">Gradient</string>
     <string name="cfg_btn_elegir_imagen">Choose image</string>
     <string name="cfg_btn_quitar_imagen">Remove image</string>
-    <string name="cfg_oscurecer_imagen_label">Darken image:</string>
+    <string name="cfg_oscurecer_imagen_label">Dim image:</string>
     <string name="cfg_degradado_colores_label">Gradient colors (2 or 3 hex):</string>
     <string name="cfg_degradado_hint">Ex: #000000, #111827</string>
     <string name="cfg_toast_error_degradado">Enter 2 or 3 valid hex colors</string>
 
-    <!-- Language Selector Texts -->
-    <string name="cfg_idioma_titulo">App Language</string>
-    <string name="cfg_idioma_sistema">System Default</string>
-    <string name="cfg_idioma_es">Spanish (Español)</string>
+    <!-- Language Selector Texts in Config -->
+    <string name="cfg_idioma_titulo">App language</string>
+    <string name="cfg_idioma_sistema">System default</string>
+    <string name="cfg_idioma_es">Español (Spanish)</string>
     <string name="cfg_idioma_en">English</string>
-    <string name="cfg_idioma_pt">Portuguese (Português)</string>
-    <string name="cfg_idioma_de">German (Deutsch)</string>
-    <string name="cfg_idioma_fr">French (Français)</string>
+    <string name="cfg_idioma_pt">Português (Portuguese)</string>
+    <string name="cfg_idioma_de">Deutsch (German)</string>
+    <string name="cfg_idioma_fr">Français (French)</string>
 </resources>

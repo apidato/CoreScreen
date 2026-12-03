@@ -68,6 +68,24 @@ class ConfigActivity : AppCompatActivity() {
     private lateinit var btnElegirColorTexto: TextView
     private lateinit var btnElegirColorWidget: TextView
 
+    private lateinit var radioIconoOcultar: RadioButton
+    private lateinit var radioIconoOriginal: RadioButton
+    private lateinit var radioIconoCoreScreen: RadioButton
+    private lateinit var radioIconoAndroid: RadioButton
+    private lateinit var inputTamanoIconoFavorito: EditText
+    private lateinit var inputTamanoIconoVisibles: EditText
+
+    private lateinit var grupoModoVistaApps: RadioGroup
+    private lateinit var radioModoLista: RadioButton
+    private lateinit var radioModoSoloIconos: RadioButton
+    private lateinit var radioModoSoloIconosSinTexto: RadioButton
+    private lateinit var panelSoloIconos: LinearLayout
+    private lateinit var inputColumnasCuadricula: EditText
+    private lateinit var checkUsarFondoIcono: CheckBox
+    private lateinit var btnElegirColorFondoIcono: TextView
+    private lateinit var inputRadioFondoIcono: EditText
+    private lateinit var btnElegirColorTextoIcono: TextView
+
     private lateinit var inputTamanoFuente: EditText
 
     private lateinit var radioMono: RadioButton
@@ -101,6 +119,8 @@ class ConfigActivity : AppCompatActivity() {
     private var colorFondoSeleccionado = "#000000"
     private var colorTextoSeleccionado = "#00FF00"
     private var colorWidgetSeleccionado = "#FFFFFF"
+    private var colorFondoIconoSeleccionado = "#161B24"
+    private var colorTextoIconoSeleccionado = "#FFFFFF"
 
     private var colorGrad1 = "#000000"
     private var colorGrad2 = "#111827"
@@ -141,6 +161,7 @@ class ConfigActivity : AppCompatActivity() {
         configurarAcordeones()
         configurarBotonesSelectorColor()
         configurarControlesFondo()
+        configurarControlesSoloIconos()
 
         cargarListaDeAplicacionesInstaladas()
         cargarConfiguracionesUI()
@@ -187,6 +208,24 @@ class ConfigActivity : AppCompatActivity() {
         btnElegirColorTexto = findViewById(R.id.btnElegirColorTexto)
         btnElegirColorWidget = findViewById(R.id.btnElegirColorWidget)
 
+        radioIconoOcultar = findViewById(R.id.radioIconoOcultar)
+        radioIconoOriginal = findViewById(R.id.radioIconoOriginal)
+        radioIconoCoreScreen = findViewById(R.id.radioIconoCoreScreen)
+        radioIconoAndroid = findViewById(R.id.radioIconoAndroid)
+        inputTamanoIconoFavorito = findViewById(R.id.inputTamanoIconoFavorito)
+        inputTamanoIconoVisibles = findViewById(R.id.inputTamanoIconoVisibles)
+
+        grupoModoVistaApps = findViewById(R.id.grupoModoVistaApps)
+        radioModoLista = findViewById(R.id.radioModoLista)
+        radioModoSoloIconos = findViewById(R.id.radioModoSoloIconos)
+        radioModoSoloIconosSinTexto = findViewById(R.id.radioModoSoloIconosSinTexto)
+        panelSoloIconos = findViewById(R.id.panelSoloIconos)
+        inputColumnasCuadricula = findViewById(R.id.inputColumnasCuadricula)
+        checkUsarFondoIcono = findViewById(R.id.checkUsarFondoIcono)
+        btnElegirColorFondoIcono = findViewById(R.id.btnElegirColorFondoIcono)
+        inputRadioFondoIcono = findViewById(R.id.inputRadioFondoIcono)
+        btnElegirColorTextoIcono = findViewById(R.id.btnElegirColorTextoIcono)
+
         inputTamanoFuente = findViewById(R.id.inputTamanoFuente)
 
         radioMono = findViewById(R.id.radioMono)
@@ -213,6 +252,7 @@ class ConfigActivity : AppCompatActivity() {
         headersAcordeon = listOf(
             findViewById(R.id.headerFondo),
             findViewById(R.id.headerColores),
+            findViewById(R.id.headerIconos),
             findViewById(R.id.headerFavoritas),
             findViewById(R.id.headerVisibles),
             findViewById(R.id.headerFuentes),
@@ -223,6 +263,7 @@ class ConfigActivity : AppCompatActivity() {
         contentsAcordeon = listOf(
             findViewById(R.id.contentFondo),
             findViewById(R.id.contentColores),
+            findViewById(R.id.contentIconos),
             findViewById(R.id.contentFavoritas),
             findViewById(R.id.contentVisibles),
             findViewById(R.id.contentFuentes),
@@ -231,6 +272,10 @@ class ConfigActivity : AppCompatActivity() {
         )
 
         editsCampos = listOf(
+            inputTamanoIconoFavorito,
+            inputTamanoIconoVisibles,
+            inputColumnasCuadricula,
+            inputRadioFondoIcono,
             inputTamanoFuente
         )
     }
@@ -241,6 +286,18 @@ class ConfigActivity : AppCompatActivity() {
             val content = contentsAcordeon[i]
             header.setOnClickListener {
                 content.visibility = if (content.visibility == View.GONE) View.VISIBLE else View.GONE
+            }
+        }
+    }
+
+    private fun configurarControlesSoloIconos() {
+        grupoModoVistaApps.setOnCheckedChangeListener { _, checkedId ->
+            panelSoloIconos.visibility = if (
+                checkedId == R.id.radioModoSoloIconos || checkedId == R.id.radioModoSoloIconosSinTexto
+            ) {
+                View.VISIBLE
+            } else {
+                View.GONE
             }
         }
     }
@@ -263,6 +320,20 @@ class ConfigActivity : AppCompatActivity() {
         btnElegirColorWidget.setOnClickListener {
             mostrarDialogoColorPicker(colorWidgetSeleccionado) { nuevoHex ->
                 colorWidgetSeleccionado = nuevoHex
+                actualizarBotonesYVistaPrevia()
+            }
+        }
+
+        btnElegirColorFondoIcono.setOnClickListener {
+            mostrarDialogoColorPicker(colorFondoIconoSeleccionado) { nuevoHex ->
+                colorFondoIconoSeleccionado = nuevoHex
+                actualizarBotonesYVistaPrevia()
+            }
+        }
+
+        btnElegirColorTextoIcono.setOnClickListener {
+            mostrarDialogoColorPicker(colorTextoIconoSeleccionado) { nuevoHex ->
+                colorTextoIconoSeleccionado = nuevoHex
                 actualizarBotonesYVistaPrevia()
             }
         }
@@ -367,6 +438,8 @@ class ConfigActivity : AppCompatActivity() {
         estilizarBotonColor(btnElegirColorFondo, colorFondoSeleccionado)
         estilizarBotonColor(btnElegirColorTexto, colorTextoSeleccionado)
         estilizarBotonColor(btnElegirColorWidget, colorWidgetSeleccionado)
+        estilizarBotonColor(btnElegirColorFondoIcono, colorFondoIconoSeleccionado)
+        estilizarBotonColor(btnElegirColorTextoIcono, colorTextoIconoSeleccionado)
         actualizarDegradadoUI()
         aplicarColoresYTipografia(colorFondoSeleccionado, colorTextoSeleccionado)
     }
@@ -657,6 +730,8 @@ class ConfigActivity : AppCompatActivity() {
         colorFondoSeleccionado = prefs.getString("colorFondo", "#000000") ?: "#000000"
         colorTextoSeleccionado = prefs.getString("colorTexto", "#00FF00") ?: "#00FF00"
         colorWidgetSeleccionado = prefs.getString("colorWidget", "#FFFFFF") ?: "#FFFFFF"
+        colorFondoIconoSeleccionado = prefs.getString("colorFondoIcono", "#161B24") ?: "#161B24"
+        colorTextoIconoSeleccionado = prefs.getString("colorTextoIcono", "#FFFFFF") ?: "#FFFFFF"
 
         val tipoFondo = prefs.getString("tipoFondo", "solido") ?: "solido"
         when (tipoFondo) {
@@ -684,6 +759,38 @@ class ConfigActivity : AppCompatActivity() {
         colorGrad1 = partesGrad.getOrElse(0) { "#000000" }
         colorGrad2 = partesGrad.getOrElse(1) { "#111827" }
         colorGrad3 = if (partesGrad.size >= 3) partesGrad[2] else null
+
+        when (prefs.getString("estiloIconos", "corescreen")) {
+            "ocultar" -> radioIconoOcultar.isChecked = true
+            "original" -> radioIconoOriginal.isChecked = true
+            "android" -> radioIconoAndroid.isChecked = true
+            else -> radioIconoCoreScreen.isChecked = true
+        }
+        val tamFav = prefs.getInt("tamanoIconoFavorito", 84).coerceIn(24, 160)
+        val tamVis = prefs.getInt("tamanoIconoVisibles", 40).coerceIn(16, 120)
+        inputTamanoIconoFavorito.setText(tamFav.toString())
+        inputTamanoIconoVisibles.setText(tamVis.toString())
+
+        when (prefs.getString("modoVistaApps", "lista")) {
+            "solo_iconos" -> {
+                radioModoSoloIconos.isChecked = true
+                panelSoloIconos.visibility = View.VISIBLE
+            }
+            "solo_iconos_sin_texto" -> {
+                radioModoSoloIconosSinTexto.isChecked = true
+                panelSoloIconos.visibility = View.VISIBLE
+            }
+            else -> {
+                radioModoLista.isChecked = true
+                panelSoloIconos.visibility = View.GONE
+            }
+        }
+
+        val columnas = prefs.getInt("columnasCuadricula", 3).coerceIn(2, 6)
+        inputColumnasCuadricula.setText(columnas.toString())
+        checkUsarFondoIcono.isChecked = prefs.getBoolean("usarFondoIcono", true)
+        val radioFondoIcono = prefs.getInt("radioFondoIcono", 12).coerceIn(0, 32)
+        inputRadioFondoIcono.setText(radioFondoIcono.toString())
 
         tamanoFuenteActual = (prefs.getFloat("tamanoFuente", 14f)).coerceIn(10f, 24f)
         inputTamanoFuente.setText(tamanoFuenteActual.toInt().toString())
@@ -812,6 +919,8 @@ class ConfigActivity : AppCompatActivity() {
 
             val radios = listOf(
                 radioFondoSolido, radioFondoImagen, radioFondoDegradado,
+                radioIconoOcultar, radioIconoOriginal, radioIconoCoreScreen, radioIconoAndroid,
+                radioModoLista, radioModoSoloIconos, radioModoSoloIconosSinTexto,
                 radioSans, radioMono, radioSerif,
                 radioRelojDigital, radioRelojAnalogico,
                 radioIdiomaSistema, radioIdiomaEs, radioIdiomaEn, radioIdiomaPt, radioIdiomaDe, radioIdiomaFr
@@ -823,7 +932,7 @@ class ConfigActivity : AppCompatActivity() {
                 rb.textSize = tamanoFuenteActual
             }
 
-            val checks = listOf(checkBuscarEnTodas) + checksFavoritas + checksPantalla
+            val checks = listOf(checkBuscarEnTodas, checkUsarFondoIcono) + checksFavoritas + checksPantalla
             for (cb in checks) {
                 cb.buttonTintList = tinteStateList
                 cb.setTextColor(colorBase)
@@ -838,9 +947,25 @@ class ConfigActivity : AppCompatActivity() {
         val cFondo = colorFondoSeleccionado.trim().uppercase()
         val cTexto = colorTextoSeleccionado.trim().uppercase()
         val cWidget = colorWidgetSeleccionado.trim().uppercase()
+        val cFondoIcono = colorFondoIconoSeleccionado.trim().uppercase()
+        val cTextoIcono = colorTextoIconoSeleccionado.trim().uppercase()
 
-        if (!validarColor(cFondo) || !validarColor(cTexto) || !validarColor(cWidget)) {
+        if (!validarColor(cFondo) || !validarColor(cTexto) || !validarColor(cWidget) ||
+            !validarColor(cFondoIcono) || !validarColor(cTextoIcono)
+        ) {
             Toast.makeText(this, getString(R.string.cfg_toast_error_color), Toast.LENGTH_LONG).show()
+            return
+        }
+
+        val tamFav = inputTamanoIconoFavorito.text.toString().trim().toIntOrNull()
+        val tamVis = inputTamanoIconoVisibles.text.toString().trim().toIntOrNull()
+        val columnas = inputColumnasCuadricula.text.toString().trim().toIntOrNull()
+        val radioIcono = inputRadioFondoIcono.text.toString().trim().toIntOrNull()
+
+        if (tamFav == null || tamVis == null || columnas == null || radioIcono == null ||
+            tamFav !in 24..160 || tamVis !in 16..120 || columnas !in 2..6 || radioIcono !in 0..32
+        ) {
+            Toast.makeText(this, getString(R.string.cfg_toast_error_tamano_icono), Toast.LENGTH_SHORT).show()
             return
         }
 
@@ -859,10 +984,32 @@ class ConfigActivity : AppCompatActivity() {
 
         val tamano = (inputTamanoFuente.text.toString().toFloatOrNull() ?: 14f).coerceIn(10f, 24f)
 
+        val estiloIconos = when {
+            radioIconoOcultar.isChecked -> "ocultar"
+            radioIconoOriginal.isChecked -> "original"
+            radioIconoAndroid.isChecked -> "android"
+            else -> "corescreen"
+        }
+
+        val modoVistaApps = when {
+            radioModoSoloIconos.isChecked -> "solo_iconos"
+            radioModoSoloIconosSinTexto.isChecked -> "solo_iconos_sin_texto"
+            else -> "lista"
+        }
+
         val prefs = getSharedPreferences("ShellScreenPrefs", Context.MODE_PRIVATE).edit()
         prefs.putString("colorFondo", cFondo)
         prefs.putString("colorTexto", cTexto)
         prefs.putString("colorWidget", cWidget)
+        prefs.putString("estiloIconos", estiloIconos)
+        prefs.putInt("tamanoIconoFavorito", tamFav)
+        prefs.putInt("tamanoIconoVisibles", tamVis)
+        prefs.putString("modoVistaApps", modoVistaApps)
+        prefs.putInt("columnasCuadricula", columnas)
+        prefs.putBoolean("usarFondoIcono", checkUsarFondoIcono.isChecked)
+        prefs.putString("colorFondoIcono", cFondoIcono)
+        prefs.putInt("radioFondoIcono", radioIcono)
+        prefs.putString("colorTextoIcono", cTextoIcono)
         prefs.putString("tipoFondo", tipoFondo)
         prefs.putString("rutaImagenFondo", rutaImagenFondoActual)
         prefs.putInt("oscurecerImagen", seekOscurecerImagen.progress.coerceIn(0, 90))
