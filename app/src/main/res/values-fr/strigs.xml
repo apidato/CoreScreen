@@ -2,13 +2,18 @@
 <resources>
     <string name="app_name">CoreScreen</string>
     <string name="hint_buscar">Rechercher une application...</string>
-    <string name="msg_sin_favoritos">Aucune application favorite (Configurer dans les paramètres)</string>
-    <string name="msg_config_apps">Configurez vos applications visibles dans les Paramètres</string>
-    <string name="msg_sin_coincidencia">Aucune application correspondante</string>
+    <string name="msg_sin_favoritos">Aucun favori (Configurer dans les paramètres)</string>
+    <string name="msg_config_apps">Configurer les applications visibles dans les Paramètres</string>
+    <string name="msg_sin_coincidencia">Aucune application ne correspond</string>
     <string name="msg_error_abrir">Erreur lors de l\'ouverture de l\'application</string>
     <string name="config_titulo">Paramètres</string>
 
-    <!-- Textes de l'écran de verrouillage -->
+    <!-- Menu contextuel des apps et notifications -->
+    <string name="menu_info_app">Infos sur l\'application</string>
+    <string name="menu_desinstalar_app">Désinstaller</string>
+    <string name="menu_activar_notificaciones">Activer l\'accès aux notifications</string>
+
+    <!-- Textes de l\'écran de verrouillage -->
     <string name="saludo_manana">Bonjour</string>
     <string name="saludo_tarde">Bon après-midi</string>
     <string name="saludo_noche">Bonsoir</string>
@@ -20,15 +25,15 @@
     <string name="cfg_paleta_colores">Palette de couleurs</string>
     <string name="cfg_colores_rapidos">Couleurs rapides :</string>
     <string name="cfg_fondo_hex">Arrière-plan (Hex) :</string>
-    <string name="cfg_texto_hex">Texte / Accent (Hex) :</string>
+    <string name="cfg_texto_hex">Texte / Accentuation (Hex) :</string>
     <string name="cfg_widget_hex">Widget (Hex) :</string>
-    <string name="cfg_apps_favoritas">Applications favorites (Max. 3)</string>
-    <string name="cfg_apps_visibles">Applications visibles à l\'écran</string>
-    <string name="cfg_buscar_todas">Rechercher et lister tout le téléphone</string>
-    <string name="cfg_fuentes_titulo">Taille et police d\'écriture</string>
-    <string name="cfg_tamano_fuente_label">Taille des listes (10 à 24 sp) :</string>
+    <string name="cfg_apps_favoritas">Apps favorites (Max. 5)</string>
+    <string name="cfg_apps_visibles">Apps visibles à l\'écran</string>
+    <string name="cfg_buscar_todas">Rechercher et lister toutes les apps du téléphone</string>
+    <string name="cfg_fuentes_titulo">Taille et style de police</string>
+    <string name="cfg_tamano_fuente_label">Taille du texte des listes (10 à 24 sp) :</string>
     <string name="cfg_tamano_hint">Ex. : 14</string>
-    <string name="cfg_tipo_letra">Police :</string>
+    <string name="cfg_tipo_letra">Police de caractères :</string>
     <string name="cfg_letra_mono">Mono</string>
     <string name="cfg_letra_sans">Sans</string>
     <string name="cfg_letra_serif">Serif</string>
@@ -38,11 +43,11 @@
     <string name="cfg_reloj_analogico">Aiguilles</string>
     <string name="cfg_bloqueo_titulo">Écran de verrouillage</string>
     <string name="cfg_mantener_despierto">Garder l\'écran allumé (Ne pas mettre en veille)</string>
-    <string name="cfg_btn_launcher">Définir comme lanceur par défaut</string>
+    <string name="cfg_btn_launcher">Définir comme launcher par défaut</string>
     <string name="cfg_btn_aplicar">Appliquer les modifications</string>
-    <string name="cfg_toast_max_favoritas">3 favoris maximum</string>
+    <string name="cfg_toast_max_favoritas">Maximum 5 favoris</string>
     <string name="cfg_toast_error_color">Erreur : Couleurs HTML invalides</string>
-    <string name="cfg_toast_aplicado">Paramètres appliqués !</string>
+    <string name="cfg_toast_aplicado">Configuration appliquée !</string>
 
     <!-- Section Icônes -->
     <string name="cfg_iconos_titulo">Icônes</string>
@@ -51,26 +56,26 @@
     <string name="cfg_icono_original">Original</string>
     <string name="cfg_icono_corescreen">CoreScreen</string>
     <string name="cfg_icono_android">Android</string>
-    <string name="cfg_tamano_icono_favorito_label">Taille de l\'icône favorite (dp) :</string>
-    <string name="cfg_tamano_icono_favorito_hint">Ex. : 84</string>
-    <string name="cfg_tamano_icono_visibles_label">Taille de l\'icône des apps visibles (dp) :</string>
+    <string name="cfg_tamano_icono_favorito_label">Taille d\'icône favorite (dp) :</string>
+    <string name="cfg_tamano_icono_favorito_hint">Ex. : 64</string>
+    <string name="cfg_tamano_icono_visibles_label">Taille d\'icône des apps visibles (dp) :</string>
     <string name="cfg_tamano_icono_visibles_hint">Ex. : 40</string>
-    <string name="cfg_modo_vista_apps_label">Disposition des apps visibles :</string>
+    <string name="cfg_modo_vista_apps_label">Affichage des apps visibles :</string>
     <string name="cfg_modo_lista">Liste avec texte</string>
-    <string name="cfg_modo_solo_iconos">Icônes seules (nom dessous)</string>
+    <string name="cfg_modo_solo_iconos">Icônes uniquement (nom en dessous)</string>
     <string name="cfg_columnas_cuadricula_label">Colonnes de la grille (2 à 6) :</string>
     <string name="cfg_columnas_cuadricula_hint">Ex. : 3</string>
     <string name="cfg_usar_fondo_icono">Afficher un fond derrière chaque icône</string>
-    <string name="cfg_color_fondo_icono_label">Couleur de fond de l\'icône :</string>
+    <string name="cfg_color_fondo_icono_label">Couleur d\'arrière-plan de l\'icône :</string>
     <string name="cfg_radio_fondo_icono_label">Rayon des coins de l\'icône (0 à 32 dp) :</string>
     <string name="cfg_radio_fondo_icono_hint">Ex. : 12</string>
-    <string name="cfg_toast_error_tamano_icono">Saisissez des tailles, colonnes et rayon valides</string>
-    <string name="cfg_modo_solo_iconos_sin_texto">Icônes seules (sans nom)</string>
+    <string name="cfg_toast_error_tamano_icono">Saisissez des tailles d\'icône, colonnes et rayons valides</string>
+    <string name="cfg_modo_solo_iconos_sin_texto">Icônes uniquement (sans nom)</string>
     <string name="cfg_color_texto_icono_label">Couleur du nom / texte de l\'app :</string>
 
-    <!-- Fond personnalisé : Couleur unie, Image et Dégradé -->
+    <!-- Fond d\'écran : Uni, Image, Dégradé -->
     <string name="cfg_fondo_titulo">Fond d\'écran</string>
-    <string name="cfg_tipo_fondo_label">Type d\'arrière-plan :</string>
+    <string name="cfg_tipo_fondo_label">Type de fond :</string>
     <string name="cfg_fondo_solido">Couleur unie</string>
     <string name="cfg_fondo_imagen">Image</string>
     <string name="cfg_fondo_degradado">Dégradé</string>
@@ -81,12 +86,12 @@
     <string name="cfg_degradado_hint">Ex. : #000000, #111827</string>
     <string name="cfg_toast_error_degradado">Saisissez 2 ou 3 couleurs hex valides</string>
 
-    <!-- Textes du sélecteur de langue dans Config -->
+    <!-- Sélecteur de langue -->
     <string name="cfg_idioma_titulo">Langue de l\'application</string>
     <string name="cfg_idioma_sistema">Par défaut du système</string>
-    <string name="cfg_idioma_es">Español (Espagnol)</string>
-    <string name="cfg_idioma_en">English (Anglais)</string>
-    <string name="cfg_idioma_pt">Português (Portugais)</string>
-    <string name="cfg_idioma_de">Deutsch (Allemand)</string>
+    <string name="cfg_idioma_es">Español</string>
+    <string name="cfg_idioma_en">English</string>
+    <string name="cfg_idioma_pt">Português</string>
+    <string name="cfg_idioma_de">Deutsch</string>
     <string name="cfg_idioma_fr">Français</string>
 </resources>

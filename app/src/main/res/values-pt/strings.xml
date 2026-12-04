@@ -1,14 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">CoreScreen</string>
-    <string name="hint_buscar">Buscar aplicativo...</string>
-    <string name="msg_sin_favoritos">Sem apps favoritos (Configurar nos ajustes)</string>
-    <string name="msg_config_apps">Configure seus aplicativos visíveis nos Ajustes</string>
-    <string name="msg_sin_coincidencia">Nenhum aplicativo corresponde</string>
+    <string name="hint_buscar">Pesquisar aplicativo...</string>
+    <string name="msg_sin_favoritos">Sem apps favoritos (Configurar nas definições)</string>
+    <string name="msg_config_apps">Configure os aplicativos visíveis nas Configurações</string>
+    <string name="msg_sin_coincidencia">Nenhum aplicativo encontrado</string>
     <string name="msg_error_abrir">Erro ao abrir o aplicativo</string>
     <string name="config_titulo">Configurações</string>
 
-    <!-- Textos da Tela de Bloqueio -->
+    <!-- Menu de contexto de apps e notificações -->
+    <string name="menu_info_app">Informações do aplicativo</string>
+    <string name="menu_desinstalar_app">Desinstalar</string>
+    <string name="menu_activar_notificaciones">Ativar acesso a notificações</string>
+
+    <!-- Textos de Tela de Bloqueio -->
     <string name="saludo_manana">Bom dia</string>
     <string name="saludo_tarde">Boa tarde</string>
     <string name="saludo_noche">Boa noite</string>
@@ -22,40 +27,40 @@
     <string name="cfg_fondo_hex">Fundo (Hex):</string>
     <string name="cfg_texto_hex">Texto / Destaque (Hex):</string>
     <string name="cfg_widget_hex">Widget (Hex):</string>
-    <string name="cfg_apps_favoritas">Apps favoritos (Máx. 3)</string>
+    <string name="cfg_apps_favoritas">Apps favoritos (Máx 5)</string>
     <string name="cfg_apps_visibles">Apps visíveis na tela</string>
-    <string name="cfg_buscar_todas">Buscar e listar todo o telefone</string>
+    <string name="cfg_buscar_todas">Pesquisar e listar todos os apps do telefone</string>
     <string name="cfg_fuentes_titulo">Tamanho e tipo de fonte</string>
-    <string name="cfg_tamano_fuente_label">Tamanho das listas (10 a 24 sp):</string>
+    <string name="cfg_tamano_fuente_label">Tamanho da lista (10 a 24 sp):</string>
     <string name="cfg_tamano_hint">Ex: 14</string>
-    <string name="cfg_tipo_letra">Tipo de fonte:</string>
+    <string name="cfg_tipo_letra">Família da fonte:</string>
     <string name="cfg_letra_mono">Mono</string>
     <string name="cfg_letra_sans">Sans</string>
     <string name="cfg_letra_serif">Serif</string>
     <string name="cfg_reloj_titulo">Relógio</string>
     <string name="cfg_tipo_reloj">Tipo de relógio:</string>
     <string name="cfg_reloj_digital">Digital</string>
-    <string name="cfg_reloj_analogico">Analógico</string>
+    <string name="cfg_reloj_analogico">Ponteiros</string>
     <string name="cfg_bloqueo_titulo">Tela de bloqueio</string>
     <string name="cfg_mantener_despierto">Manter tela acesa (Não dormir)</string>
     <string name="cfg_btn_launcher">Definir como launcher padrão</string>
     <string name="cfg_btn_aplicar">Aplicar alterações</string>
-    <string name="cfg_toast_max_favoritas">Apenas 3 favoritos</string>
+    <string name="cfg_toast_max_favoritas">Máximo de 5 favoritos</string>
     <string name="cfg_toast_error_color">Erro: Cores HTML inválidas</string>
-    <string name="cfg_toast_aplicado">Configurações aplicadas!</string>
+    <string name="cfg_toast_aplicado">Configuração aplicada!</string>
 
     <!-- Seção de Ícones -->
     <string name="cfg_iconos_titulo">Ícones</string>
-    <string name="cfg_estilo_iconos_label">Estilo dos ícones:</string>
+    <string name="cfg_estilo_iconos_label">Estilo de ícones:</string>
     <string name="cfg_icono_ocultar">Ocultar</string>
     <string name="cfg_icono_original">Original</string>
     <string name="cfg_icono_corescreen">CoreScreen</string>
     <string name="cfg_icono_android">Android</string>
     <string name="cfg_tamano_icono_favorito_label">Tamanho do ícone favorito (dp):</string>
-    <string name="cfg_tamano_icono_favorito_hint">Ex: 84</string>
+    <string name="cfg_tamano_icono_favorito_hint">Ex: 64</string>
     <string name="cfg_tamano_icono_visibles_label">Tamanho do ícone em apps visíveis (dp):</string>
     <string name="cfg_tamano_icono_visibles_hint">Ex: 40</string>
-    <string name="cfg_modo_vista_apps_label">Exibição dos apps visíveis:</string>
+    <string name="cfg_modo_vista_apps_label">Exibição de apps visíveis:</string>
     <string name="cfg_modo_lista">Lista com texto</string>
     <string name="cfg_modo_solo_iconos">Apenas ícones (nome abaixo)</string>
     <string name="cfg_columnas_cuadricula_label">Colunas na grade (2 a 6):</string>
@@ -64,29 +69,29 @@
     <string name="cfg_color_fondo_icono_label">Cor de fundo do ícone:</string>
     <string name="cfg_radio_fondo_icono_label">Raio dos cantos do ícone (0 a 32 dp):</string>
     <string name="cfg_radio_fondo_icono_hint">Ex: 12</string>
-    <string name="cfg_toast_error_tamano_icono">Insira tamanhos, colunas e raio válidos</string>
+    <string name="cfg_toast_error_tamano_icono">Insira tamanhos de ícone, colunas e raio válidos</string>
     <string name="cfg_modo_solo_iconos_sin_texto">Apenas ícones (sem nome)</string>
     <string name="cfg_color_texto_icono_label">Cor do nome / texto do app:</string>
 
-    <!-- Fundo Personalizado: Cor Sólida, Imagem e Gradiente -->
+    <!-- Papel de parede: Sólido, Imagem e Degradê -->
     <string name="cfg_fondo_titulo">Papel de parede</string>
     <string name="cfg_tipo_fondo_label">Tipo de fundo:</string>
     <string name="cfg_fondo_solido">Cor sólida</string>
     <string name="cfg_fondo_imagen">Imagem</string>
-    <string name="cfg_fondo_degradado">Gradiente</string>
+    <string name="cfg_fondo_degradado">Degradê</string>
     <string name="cfg_btn_elegir_imagen">Escolher imagem</string>
     <string name="cfg_btn_quitar_imagen">Remover imagem</string>
     <string name="cfg_oscurecer_imagen_label">Escurecer imagem:</string>
-    <string name="cfg_degradado_colores_label">Cores do gradiente (2 ou 3 hex):</string>
+    <string name="cfg_degradado_colores_label">Cores do degradê (2 ou 3 hex):</string>
     <string name="cfg_degradado_hint">Ex: #000000, #111827</string>
     <string name="cfg_toast_error_degradado">Insira 2 ou 3 cores hex válidas</string>
 
-    <!-- Textos do Seletor de Idioma na Configuração -->
+    <!-- Seletor de Idioma -->
     <string name="cfg_idioma_titulo">Idioma do aplicativo</string>
     <string name="cfg_idioma_sistema">Padrão do sistema</string>
-    <string name="cfg_idioma_es">Español (Espanhol)</string>
-    <string name="cfg_idioma_en">English (Inglês)</string>
+    <string name="cfg_idioma_es">Español</string>
+    <string name="cfg_idioma_en">English</string>
     <string name="cfg_idioma_pt">Português</string>
-    <string name="cfg_idioma_de">Deutsch (Alemão)</string>
-    <string name="cfg_idioma_fr">Français (Francês)</string>
+    <string name="cfg_idioma_de">Deutsch</string>
+    <string name="cfg_idioma_fr">Français</string>
 </resources>

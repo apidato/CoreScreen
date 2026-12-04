@@ -8,6 +8,11 @@
     <string name="msg_error_abrir">Error al abrir la aplicación</string>
     <string name="config_titulo">Configuración</string>
 
+    <!-- Menú contextual de aplicaciones y notificaciones -->
+    <string name="menu_info_app">Información de la aplicación</string>
+    <string name="menu_desinstalar_app">Desinstalar</string>
+    <string name="menu_activar_notificaciones">Activar acceso a notificaciones</string>
+
     <!-- Textos de Pantalla de Bloqueo -->
     <string name="saludo_manana">Buenos días</string>
     <string name="saludo_tarde">Buenas tardes</string>
@@ -22,7 +27,7 @@
     <string name="cfg_fondo_hex">Fondo (Hex):</string>
     <string name="cfg_texto_hex">Texto / Acento (Hex):</string>
     <string name="cfg_widget_hex">Widget (Hex):</string>
-    <string name="cfg_apps_favoritas">Apps favoritas (Máx 3)</string>
+    <string name="cfg_apps_favoritas">Apps favoritas (Máx 5)</string>
     <string name="cfg_apps_visibles">Apps visibles en pantalla</string>
     <string name="cfg_buscar_todas">Buscar y listar todo el teléfono</string>
     <string name="cfg_fuentes_titulo">Tamaño y tipo de fuente</string>
@@ -40,7 +45,7 @@
     <string name="cfg_mantener_despierto">Evitar que la pantalla se apague (No dormir)</string>
     <string name="cfg_btn_launcher">Establecer como launcher por defecto</string>
     <string name="cfg_btn_aplicar">Aplicar cambios</string>
-    <string name="cfg_toast_max_favoritas">Solo 3 favoritas</string>
+    <string name="cfg_toast_max_favoritas">Máximo 5 favoritas</string>
     <string name="cfg_toast_error_color">Error: Colores HTML inválidos</string>
     <string name="cfg_toast_aplicado">¡Configuración aplicada!</string>
 
@@ -52,7 +57,7 @@
     <string name="cfg_icono_corescreen">CoreScreen</string>
     <string name="cfg_icono_android">Android</string>
     <string name="cfg_tamano_icono_favorito_label">Tamaño de ícono favorito (dp):</string>
-    <string name="cfg_tamano_icono_favorito_hint">Ej: 84</string>
+    <string name="cfg_tamano_icono_favorito_hint">Ej: 64</string>
     <string name="cfg_tamano_icono_visibles_label">Tamaño de ícono en apps visibles (dp):</string>
     <string name="cfg_tamano_icono_visibles_hint">Ej: 40</string>
     <string name="cfg_modo_vista_apps_label">Distribución de apps visibles:</string>

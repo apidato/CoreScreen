@@ -2,11 +2,16 @@
 <resources>
     <string name="app_name">CoreScreen</string>
     <string name="hint_buscar">App suchen...</string>
-    <string name="msg_sin_favoritos">Keine Favoriten-Apps (In den Einstellungen festlegen)</string>
-    <string name="msg_config_apps">Sichtbare Apps in den Einstellungen festlegen</string>
-    <string name="msg_sin_coincidencia">Keine passende App gefunden</string>
+    <string name="msg_sin_favoritos">Keine Favoriten (In Einstellungen konfigurieren)</string>
+    <string name="msg_config_apps">Sichtbare Apps in den Einstellungen konfigurieren</string>
+    <string name="msg_sin_coincidencia">Keine Anwendung gefunden</string>
     <string name="msg_error_abrir">Fehler beim Öffnen der App</string>
     <string name="config_titulo">Einstellungen</string>
+
+    <!-- App-Kontextmenü und Benachrichtigungen -->
+    <string name="menu_info_app">App-Info</string>
+    <string name="menu_desinstalar_app">Deinstallieren</string>
+    <string name="menu_activar_notificaciones">Benachrichtigungszugriff aktivieren</string>
 
     <!-- Sperrbildschirm-Texte -->
     <string name="saludo_manana">Guten Morgen</string>
@@ -22,56 +27,56 @@
     <string name="cfg_fondo_hex">Hintergrund (Hex):</string>
     <string name="cfg_texto_hex">Text / Akzent (Hex):</string>
     <string name="cfg_widget_hex">Widget (Hex):</string>
-    <string name="cfg_apps_favoritas">Favoriten-Apps (Max. 3)</string>
+    <string name="cfg_apps_favoritas">Favoriten-Apps (Max. 5)</string>
     <string name="cfg_apps_visibles">Sichtbare Apps auf dem Bildschirm</string>
-    <string name="cfg_buscar_todas">Gesamtes Telefon durchsuchen und auflisten</string>
-    <string name="cfg_fuentes_titulo">Schriftgröße und Schriftart</string>
-    <string name="cfg_tamano_fuente_label">Listengröße (10 bis 24 sp):</string>
+    <string name="cfg_buscar_todas">Alle Telefon-Apps suchen und auflisten</string>
+    <string name="cfg_fuentes_titulo">Schriftgröße und -art</string>
+    <string name="cfg_tamano_fuente_label">Listen-Textgröße (10 bis 24 sp):</string>
     <string name="cfg_tamano_hint">Z. B.: 14</string>
     <string name="cfg_tipo_letra">Schriftart:</string>
     <string name="cfg_letra_mono">Mono</string>
     <string name="cfg_letra_sans">Sans</string>
     <string name="cfg_letra_serif">Serif</string>
     <string name="cfg_reloj_titulo">Uhr</string>
-    <string name="cfg_tipo_reloj">Uhrentyp:</string>
+    <string name="cfg_tipo_reloj">Uhrtyp:</string>
     <string name="cfg_reloj_digital">Digital</string>
     <string name="cfg_reloj_analogico">Zeiger</string>
     <string name="cfg_bloqueo_titulo">Sperrbildschirm</string>
     <string name="cfg_mantener_despierto">Bildschirm wach halten (Nicht schlafen)</string>
     <string name="cfg_btn_launcher">Als Standard-Launcher festlegen</string>
     <string name="cfg_btn_aplicar">Änderungen anwenden</string>
-    <string name="cfg_toast_max_favoritas">Maximal 3 Favoriten</string>
+    <string name="cfg_toast_max_favoritas">Maximal 5 Favoriten</string>
     <string name="cfg_toast_error_color">Fehler: Ungültige HTML-Farben</string>
-    <string name="cfg_toast_aplicado">Einstellungen übernommen!</string>
+    <string name="cfg_toast_aplicado">Konfiguration übernommen!</string>
 
-    <!-- Bereich Symbole -->
+    <!-- Symbole-Bereich -->
     <string name="cfg_iconos_titulo">Symbole</string>
     <string name="cfg_estilo_iconos_label">Symbolstil:</string>
     <string name="cfg_icono_ocultar">Ausblenden</string>
     <string name="cfg_icono_original">Original</string>
     <string name="cfg_icono_corescreen">CoreScreen</string>
     <string name="cfg_icono_android">Android</string>
-    <string name="cfg_tamano_icono_favorito_label">Größe der Favoriten-Symbole (dp):</string>
-    <string name="cfg_tamano_icono_favorito_hint">Z. B.: 84</string>
+    <string name="cfg_tamano_icono_favorito_label">Favoriten-Symbolgröße (dp):</string>
+    <string name="cfg_tamano_icono_favorito_hint">Z. B.: 64</string>
     <string name="cfg_tamano_icono_visibles_label">Symbolgröße sichtbarer Apps (dp):</string>
     <string name="cfg_tamano_icono_visibles_hint">Z. B.: 40</string>
-    <string name="cfg_modo_vista_apps_label">Anordnung sichtbarer Apps:</string>
+    <string name="cfg_modo_vista_apps_label">Ansicht sichtbarer Apps:</string>
     <string name="cfg_modo_lista">Liste mit Text</string>
     <string name="cfg_modo_solo_iconos">Nur Symbole (Name darunter)</string>
     <string name="cfg_columnas_cuadricula_label">Rasterspalten (2 bis 6):</string>
     <string name="cfg_columnas_cuadricula_hint">Z. B.: 3</string>
     <string name="cfg_usar_fondo_icono">Hintergrund hinter jedem Symbol anzeigen</string>
     <string name="cfg_color_fondo_icono_label">Symbol-Hintergrundfarbe:</string>
-    <string name="cfg_radio_fondo_icono_label">Eckenradius des Symbols (0 bis 32 dp):</string>
+    <string name="cfg_radio_fondo_icono_label">Eckenradius der Symbole (0 bis 32 dp):</string>
     <string name="cfg_radio_fondo_icono_hint">Z. B.: 12</string>
-    <string name="cfg_toast_error_tamano_icono">Gültige Symbolgrößen, Spalten und Radius eingeben</string>
+    <string name="cfg_toast_error_tamano_icono">Gültige Symbolgrößen, Spalten und Radien eingeben</string>
     <string name="cfg_modo_solo_iconos_sin_texto">Nur Symbole (ohne Namen)</string>
-    <string name="cfg_color_texto_icono_label">Farbe des App- / Symbolnamens:</string>
+    <string name="cfg_color_texto_icono_label">Farbe für App-Name / Text:</string>
 
-    <!-- Benutzerdefinierter Hintergrund: Volltonfarbe, Bild und Verlauf -->
+    <!-- Hintergrund: Einfarbig, Bild, Verlauf -->
     <string name="cfg_fondo_titulo">Hintergrundbild</string>
     <string name="cfg_tipo_fondo_label">Hintergrundtyp:</string>
-    <string name="cfg_fondo_solido">Volltonfarbe</string>
+    <string name="cfg_fondo_solido">Einfarbig</string>
     <string name="cfg_fondo_imagen">Bild</string>
     <string name="cfg_fondo_degradado">Verlauf</string>
     <string name="cfg_btn_elegir_imagen">Bild auswählen</string>
@@ -81,12 +86,12 @@
     <string name="cfg_degradado_hint">Z. B.: #000000, #111827</string>
     <string name="cfg_toast_error_degradado">2 oder 3 gültige Hex-Farben eingeben</string>
 
-    <!-- Sprachauswahl-Texte in Config -->
+    <!-- Sprachauswahl -->
     <string name="cfg_idioma_titulo">App-Sprache</string>
     <string name="cfg_idioma_sistema">Systemstandard</string>
-    <string name="cfg_idioma_es">Español (Spanisch)</string>
-    <string name="cfg_idioma_en">English (Englisch)</string>
-    <string name="cfg_idioma_pt">Português (Portugiesisch)</string>
+    <string name="cfg_idioma_es">Español</string>
+    <string name="cfg_idioma_en">English</string>
+    <string name="cfg_idioma_pt">Português</string>
     <string name="cfg_idioma_de">Deutsch</string>
-    <string name="cfg_idioma_fr">Français (Französisch)</string>
+    <string name="cfg_idioma_fr">Français</string>
 </resources>

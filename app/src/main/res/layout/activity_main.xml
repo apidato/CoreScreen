@@ -7,12 +7,24 @@
     android:focusable="true"
     android:focusableInTouchMode="true">
 
+    <!-- MARCO EXTERIOR NEGRO SIN TRAZO MARCAD0 -->
+    <View
+        android:id="@+id/marcoGlassPantalla"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_margin="6dp"
+        android:clickable="false"
+        android:focusable="false" />
+
     <!-- CONTENIDO PRINCIPAL -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:paddingStart="20dp"
+        android:paddingTop="20dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="76dp">
 
         <!-- BARRA SUPERIOR: DÍA + NÚMERO (IZQ) + BATERÍA (DER) -->
         <LinearLayout
@@ -42,38 +54,39 @@
                 android:textSize="14sp" />
         </LinearLayout>
 
-        <!-- BLOQUE RELOJ ARRIBA -->
-        <LinearLayout
-            android:id="@+id/contenedorReloj"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+        <!-- RELOJ SIN BORDE NI EFECTO -->
+        <FrameLayout
+            android:id="@+id/marcoRelojCircular"
+            android:layout_width="176dp"
+            android:layout_height="176dp"
+            android:layout_gravity="center_horizontal"
             android:layout_marginTop="4dp"
-            android:layout_marginBottom="8dp"
-            android:gravity="center"
-            android:orientation="vertical">
+            android:layout_marginBottom="12dp">
 
-            <View
-                android:id="@+id/txtRelojWidget"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content" />
-        </LinearLayout>
+            <LinearLayout
+                android:id="@+id/contenedorReloj"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:orientation="vertical">
 
-        <!-- SEPARADOR TIPO TRAZO DE PLUMA ENTRE RELOJ Y FAVORITAS -->
-        <View
-            android:id="@+id/separadorReloj"
-            android:layout_width="match_parent"
-            android:layout_height="6dp"
-            android:layout_marginTop="8dp"
-            android:layout_marginBottom="16dp" />
+                <View
+                    android:id="@+id/txtRelojWidget"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+            </LinearLayout>
+        </FrameLayout>
 
-        <!-- APPS FAVORITAS: ICONOS GRANDES CON ESPACIO TIPO SPACE-AROUND -->
+        <!-- APPS FAVORITAS: EFECTO TRANSLÚCIDO SUTIL Y DISTRIBUCIÓN TIPO SPACE-BETWEEN -->
         <LinearLayout
             android:id="@+id/contenedorFavoritas"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
+            android:layout_marginBottom="14dp"
             android:gravity="center_vertical"
             android:orientation="horizontal"
+            android:paddingHorizontal="14dp"
+            android:paddingVertical="10dp"
             android:visibility="gone" />
 
         <!-- BUSCADOR ACORDEÓN (OCULTO POR DEFECTO, SE ABRE SIN ACTIVAR TECLADO) -->
@@ -81,7 +94,7 @@
             android:id="@+id/contenedorBuscador"
             android:layout_width="match_parent"
             android:layout_height="48dp"
-            android:layout_marginBottom="14dp"
+            android:layout_marginBottom="12dp"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:paddingHorizontal="14dp"
@@ -103,56 +116,72 @@
                 android:textSize="15sp" />
         </LinearLayout>
 
-        <!-- LISTA DE APPS CON SCROLL -->
+        <!-- CONTENEDOR DE APPS CON EFECTO TRANSLÚCIDO SUTIL Y SCROLL -->
         <ScrollView
             android:id="@+id/scrollListaApps"
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
             android:clipToPadding="false"
-            android:paddingBottom="140dp"
             android:scrollbars="none">
 
             <LinearLayout
-                android:id="@+id/layoutListaApps"
+                android:id="@+id/contenedorRectanguloApps"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical" />
+                android:orientation="vertical"
+                android:padding="12dp">
+
+                <LinearLayout
+                    android:id="@+id/layoutListaApps"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+            </LinearLayout>
         </ScrollView>
     </LinearLayout>
 
-    <!-- BOTONES FIJOS ABAJO A LA DERECHA: OJO (TODAS) -> LUPA (BUSCAR) -> AJUSTES -->
+    <!-- BOTONES INFERIORES LIBRES: IZQUIERDA, CENTRO Y DERECHA (SPACE-BETWEEN) -->
     <LinearLayout
-        android:id="@+id/panelBotonesDerecha"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="bottom|end"
-        android:layout_marginEnd="20dp"
-        android:layout_marginBottom="20dp"
-        android:gravity="center_horizontal"
-        android:orientation="vertical">
+        android:id="@+id/barraAccionesInferior"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_gravity="bottom"
+        android:layout_marginBottom="14dp"
+        android:background="@android:color/transparent"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="24dp">
 
         <ImageView
             android:id="@+id/btnToggleTodasApps"
             android:layout_width="38dp"
             android:layout_height="38dp"
-            android:layout_marginBottom="14dp"
             android:clickable="true"
             android:contentDescription="@string/cfg_buscar_todas"
             android:focusable="true"
             android:padding="7dp"
             android:scaleType="fitCenter" />
 
+        <View
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
         <ImageView
             android:id="@+id/btnBuscarLupa"
             android:layout_width="38dp"
             android:layout_height="38dp"
-            android:layout_marginBottom="14dp"
             android:clickable="true"
             android:contentDescription="@string/hint_buscar"
             android:focusable="true"
             android:padding="7dp"
             android:scaleType="fitCenter" />
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
 
         <ImageView
             android:id="@+id/btnIconConfig"

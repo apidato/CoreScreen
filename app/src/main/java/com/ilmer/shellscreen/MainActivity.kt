@@ -4,6 +4,7 @@ import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
 import android.animation.ValueAnimator
 import android.content.BroadcastReceiver
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -19,18 +20,19 @@ import android.graphics.drawable.AdaptiveIconDrawable
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
+import android.net.Uri
 import android.os.BatteryManager
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.provider.Settings
 import android.text.Editable
 import android.text.TextUtils
 import android.text.TextWatcher
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
-import android.view.ViewGroup
 import android.view.WindowManager
 import android.view.animation.DecelerateInterpolator
 import android.view.inputmethod.InputMethodManager
@@ -40,6 +42,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.res.ResourcesCompat
 import java.io.File
@@ -56,14 +59,16 @@ import kotlin.math.sin
 class MainActivity : AppCompatActivity() {
 
     private lateinit var rootLayout: FrameLayout
+    private lateinit var marcoGlassPantalla: View
+    private lateinit var marcoRelojCircular: FrameLayout
+    private lateinit var contenedorRectanguloApps: LinearLayout
+    private lateinit var barraAccionesInferior: LinearLayout
     private lateinit var btnToggleTodasApps: ImageView
     private lateinit var btnIconConfig: ImageView
     private lateinit var btnBuscarLupa: ImageView
     private lateinit var txtBateria: TextView
     private lateinit var contenedorReloj: LinearLayout
     private lateinit var txtRelojWidget: View
-    private lateinit var separadorReloj: View
-    private var separadorFavoritas: View? = null
     private lateinit var contenedorFavoritas: LinearLayout
     private lateinit var txtFechaWidget: TextView
     private lateinit var contenedorBuscador: LinearLayout
@@ -81,7 +86,7 @@ class MainActivity : AppCompatActivity() {
     private var colorTexto = "#00FF00"
     private var colorWidget = "#FFFFFF"
     private var estiloIconos = "corescreen"
-    private var tamanoIconoFavoritoDp = 84
+    private var tamanoIconoFavoritoDp = 64
     private var tamanoIconoVisiblesDp = 40
     private var modoVistaApps = "lista"
     private var columnasCuadricula = 3
@@ -98,6 +103,8 @@ class MainActivity : AppCompatActivity() {
     private var appsFavoritas = setOf<String>()
     private var appsPantalla = setOf<String>()
     private var todasLasAppsInstaladas = mapOf<String, AppEntry>()
+
+    private val paquetesConNotificacion = mutableSetOf<String>()
 
     private data class AppEntry(
         val packageName: String,
@@ -121,6 +128,18 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private val notificacionesReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (intent?.action == ACTION_NOTIFICACIONES_ACTUALIZADAS) {
+                val activos = intent.getStringArrayListExtra(EXTRA_PAQUETES_ACTIVOS) ?: arrayListOf()
+                paquetesConNotificacion.clear()
+                paquetesConNotificacion.addAll(activos)
+                renderizarBarraFavoritas()
+                actualizarListaApps(textoIngresado)
+            }
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         fuenteJakartaRegular = ResourcesCompat.getFont(this, R.font.plus_jakarta_regular) ?: Typeface.SANS_SERIF
@@ -136,13 +155,16 @@ class MainActivity : AppCompatActivity() {
         setContentView(R.layout.activity_main)
 
         rootLayout = findViewById(R.id.rootLayout)
+        marcoGlassPantalla = findViewById(R.id.marcoGlassPantalla)
+        marcoRelojCircular = findViewById(R.id.marcoRelojCircular)
+        contenedorRectanguloApps = findViewById(R.id.contenedorRectanguloApps)
+        barraAccionesInferior = findViewById(R.id.barraAccionesInferior)
         btnToggleTodasApps = findViewById(R.id.btnToggleTodasApps)
         btnIconConfig = findViewById(R.id.btnIconConfig)
         btnBuscarLupa = findViewById(R.id.btnBuscarLupa)
         txtBateria = findViewById(R.id.txtBateria)
         contenedorReloj = findViewById(R.id.contenedorReloj)
         txtRelojWidget = findViewById(R.id.txtRelojWidget)
-        separadorReloj = findViewById(R.id.separadorReloj)
         contenedorFavoritas = findViewById(R.id.contenedorFavoritas)
         txtFechaWidget = findViewById(R.id.txtFechaWidget)
         contenedorBuscador = findViewById(R.id.contenedorBuscador)
@@ -176,9 +198,17 @@ class MainActivity : AppCompatActivity() {
         super.onResume()
         window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         registerReceiver(batteryReceiver, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+        val filtroNotif = IntentFilter(ACTION_NOTIFICACIONES_ACTUALIZADAS)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            registerReceiver(notificacionesReceiver, filtroNotif, Context.RECEIVER_NOT_EXPORTED)
+        } else {
+            @Suppress("DEPRECATION")
+            registerReceiver(notificacionesReceiver, filtroNotif)
+        }
         cerrarBuscadorAcordeon(animado = false)
         cargarAppsInstaladas()
         cargarConfiguraciones()
+        solicitarSincronizacionNotificaciones()
     }
 
     override fun onPause() {
@@ -186,6 +216,102 @@ class MainActivity : AppCompatActivity() {
         try {
             unregisterReceiver(batteryReceiver)
         } catch (_: Exception) {
+        }
+        try {
+            unregisterReceiver(notificacionesReceiver)
+        } catch (_: Exception) {
+        }
+    }
+
+    private fun solicitarSincronizacionNotificaciones() {
+        if (!tieneAccesoNotificaciones()) return
+        val solicitud = Intent(NotificacionListenerService.ACTION_SOLICITAR_NOTIFICACIONES).apply {
+            setPackage(packageName)
+        }
+        sendBroadcast(solicitud)
+    }
+
+    private fun tieneAccesoNotificaciones(): Boolean {
+        val cn = ComponentName(this, NotificacionListenerService::class.java)
+        val flat = Settings.Secure.getString(contentResolver, "enabled_notification_listeners") ?: return false
+        return flat.contains(cn.flattenToString()) || flat.contains(packageName)
+    }
+
+    private fun tieneNotificacionActiva(nombreApp: String): Boolean {
+        val paquete = todasLasAppsInstaladas[nombreApp]?.packageName ?: return false
+        return paquetesConNotificacion.contains(paquete)
+    }
+
+    private fun crearPuntitoNotificacion(colorPunto: Int): View {
+        val tamano = dpToPx(10)
+        return View(this).apply {
+            layoutParams = FrameLayout.LayoutParams(tamano, tamano, Gravity.TOP or Gravity.END).apply {
+                topMargin = 0
+                marginEnd = 0
+            }
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(colorPunto)
+                setStroke(dpToPx(2).coerceAtLeast(2), Color.BLACK)
+            }
+        }
+    }
+
+    private fun mostrarMenuContextualApp(nombreApp: String) {
+        val entry = todasLasAppsInstaladas[nombreApp] ?: return
+        val opciones = mutableListOf(
+            getString(R.string.menu_info_app),
+            getString(R.string.menu_desinstalar_app)
+        )
+        if (!tieneAccesoNotificaciones()) {
+            opciones.add(getString(R.string.menu_activar_notificaciones))
+        }
+
+        AlertDialog.Builder(this)
+            .setTitle(nombreApp)
+            .setItems(opciones.toTypedArray()) { _, which ->
+                when (which) {
+                    0 -> abrirInfoAplicacion(entry.packageName)
+                    1 -> solicitarDesinstalarAplicacion(entry.packageName)
+                    2 -> abrirAjustesAccesoNotificaciones()
+                }
+            }
+            .show()
+    }
+
+    private fun abrirAjustesAccesoNotificaciones() {
+        try {
+            val intent = Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            startActivity(intent)
+        } catch (_: Exception) {
+            Toast.makeText(this, getString(R.string.msg_error_abrir), Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun abrirInfoAplicacion(packageName: String) {
+        try {
+            val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                data = Uri.parse("package:$packageName")
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            startActivity(intent)
+        } catch (_: Exception) {
+            Toast.makeText(this, getString(R.string.msg_error_abrir), Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun solicitarDesinstalarAplicacion(packageName: String) {
+        try {
+            @Suppress("DEPRECATION")
+            val intent = Intent(Intent.ACTION_UNINSTALL_PACKAGE).apply {
+                data = Uri.parse("package:$packageName")
+                putExtra(Intent.EXTRA_RETURN_RESULT, true)
+            }
+            startActivity(intent)
+        } catch (_: Exception) {
+            abrirInfoAplicacion(packageName)
         }
     }
 
@@ -288,7 +414,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun colorTenueWidget(colorWidgetBase: Int): Int {
         return Color.argb(
-            150,
+            180,
             Color.red(colorWidgetBase),
             Color.green(colorWidgetBase),
             Color.blue(colorWidgetBase)
@@ -410,33 +536,6 @@ class MainActivity : AppCompatActivity() {
 
         canvas.drawCircle(cx, cy, size * 0.13f, stroke)
         return BitmapDrawable(resources, bmp)
-    }
-
-    private fun actualizarSeparadorPluma(colorWidgetBase: Int) {
-        val parent = separadorReloj.parent as? LinearLayout ?: return
-        val indice = parent.indexOfChild(separadorReloj)
-        val lp = separadorReloj.layoutParams ?: LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT,
-            dpToPx(6)
-        ).apply {
-            topMargin = dpToPx(8)
-            bottomMargin = dpToPx(16)
-        }
-
-        if (indice >= 0) {
-            parent.removeViewAt(indice)
-        }
-
-        separadorReloj = LineaTrazoPlumaView(this, colorWidgetBase, alfa = 65).apply {
-            id = R.id.separadorReloj
-            layoutParams = lp
-        }
-
-        if (indice >= 0) {
-            parent.addView(separadorReloj, indice)
-        } else {
-            parent.addView(separadorReloj)
-        }
     }
 
     private fun crearDrawableFondoImagen(ruta: String, porcentajeOscurecer: Int, colorRespaldo: Int): Drawable? {
@@ -781,7 +880,7 @@ class MainActivity : AppCompatActivity() {
         colorTexto = prefs.getString("colorTexto", "#00FF00") ?: "#00FF00"
         colorWidget = prefs.getString("colorWidget", "#FFFFFF") ?: "#FFFFFF"
         estiloIconos = prefs.getString("estiloIconos", "corescreen") ?: "corescreen"
-        tamanoIconoFavoritoDp = prefs.getInt("tamanoIconoFavorito", 84).coerceIn(24, 160)
+        tamanoIconoFavoritoDp = prefs.getInt("tamanoIconoFavorito", 64).coerceIn(24, 160)
         tamanoIconoVisiblesDp = prefs.getInt("tamanoIconoVisibles", 40).coerceIn(16, 120)
         modoVistaApps = prefs.getString("modoVistaApps", "lista") ?: "lista"
         columnasCuadricula = prefs.getInt("columnasCuadricula", 3).coerceIn(2, 6)
@@ -821,24 +920,49 @@ class MainActivity : AppCompatActivity() {
             val colorWidgetTenue = colorTenueWidget(colorWidgetParsed)
             val colorFondoDeseado = Color.parseColor(colorFondo)
 
-            when (tipoFondo) {
+            rootLayout.setBackgroundColor(Color.BLACK)
+
+            val fondoInterior: Drawable = when (tipoFondo) {
                 "imagen" -> {
-                    val fondoImg = crearDrawableFondoImagen(rutaImagenFondo, oscurecerImagen, colorFondoDeseado)
-                    if (fondoImg != null) {
-                        rootLayout.background = fondoImg
-                    } else {
-                        rootLayout.setBackgroundColor(colorFondoDeseado)
-                    }
+                    crearDrawableFondoImagen(rutaImagenFondo, oscurecerImagen, colorFondoDeseado)
+                        ?: GradientDrawable().apply {
+                            shape = GradientDrawable.RECTANGLE
+                            cornerRadius = dpToPxFloat(22f)
+                            setColor(colorFondoDeseado)
+                        }
                 }
-                "degradado" -> {
-                    rootLayout.background = crearDrawableDegradado(coloresDegradado, colorFondoDeseado)
-                }
-                else -> {
-                    rootLayout.setBackgroundColor(colorFondoDeseado)
+                "degradado" -> crearDrawableDegradado(coloresDegradado, colorFondoDeseado)
+                else -> GradientDrawable().apply {
+                    shape = GradientDrawable.RECTANGLE
+                    cornerRadius = dpToPxFloat(22f)
+                    setColor(colorFondoDeseado)
                 }
             }
+            marcoGlassPantalla.background = fondoInterior
 
-            actualizarSeparadorPluma(colorWidgetParsed)
+            marcoRelojCircular.background = null
+
+            contenedorFavoritas.background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = dpToPxFloat(18f)
+                setColor(Color.argb(36, 0, 0, 0))
+                setStroke(
+                    dpToPx(1).coerceAtLeast(1),
+                    Color.argb(12, Color.red(colorBase), Color.green(colorBase), Color.blue(colorBase))
+                )
+            }
+
+            contenedorRectanguloApps.background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = dpToPxFloat(20f)
+                setColor(Color.argb(32, 0, 0, 0))
+                setStroke(
+                    dpToPx(1).coerceAtLeast(1),
+                    Color.argb(12, Color.red(colorBase), Color.green(colorBase), Color.blue(colorBase))
+                )
+            }
+
+            barraAccionesInferior.background = null
 
             txtBateria.setTextColor(colorWidgetParsed)
             txtBateria.setTypeface(familiaFuente, Typeface.NORMAL)
@@ -865,26 +989,16 @@ class MainActivity : AppCompatActivity() {
             inputTerminal.setTypeface(familiaFuente, Typeface.NORMAL)
             inputTerminal.textSize = tamanoFuenteListas
 
-            val fondoSemiTransparente = Color.argb(
-                28,
-                Color.red(colorBase),
-                Color.green(colorBase),
-                Color.blue(colorBase)
-            )
-            val bordeFinoSemitransparente = Color.argb(
-                75,
-                Color.red(colorBase),
-                Color.green(colorBase),
-                Color.blue(colorBase)
-            )
-
-            val drawableBuscador = GradientDrawable().apply {
+            val fondoBuscador = GradientDrawable().apply {
                 shape = GradientDrawable.RECTANGLE
                 cornerRadius = dpToPxFloat(12f)
-                setColor(fondoSemiTransparente)
-                setStroke(dpToPx(1).coerceAtLeast(1), bordeFinoSemitransparente)
+                setColor(Color.argb(36, 0, 0, 0))
+                setStroke(
+                    dpToPx(1).coerceAtLeast(1),
+                    Color.argb(16, Color.red(colorBase), Color.green(colorBase), Color.blue(colorBase))
+                )
             }
-            contenedorBuscador.background = drawableBuscador
+            contenedorBuscador.background = fondoBuscador
         } catch (_: Exception) {
         }
     }
@@ -892,18 +1006,10 @@ class MainActivity : AppCompatActivity() {
     private fun renderizarBarraFavoritas() {
         contenedorFavoritas.removeAllViews()
 
-        val parent = contenedorFavoritas.parent as? LinearLayout
-        val indiceFavoritas = parent?.indexOfChild(contenedorFavoritas) ?: -1
-
-        separadorFavoritas?.let { vistaAnterior ->
-            (vistaAnterior.parent as? ViewGroup)?.removeView(vistaAnterior)
-        }
-        separadorFavoritas = null
-
         val listaFavs = todasLasAppsInstaladas.keys
             .filter { appsFavoritas.contains(it) }
             .sorted()
-            .take(3)
+            .take(5)
 
         if (listaFavs.isEmpty()) {
             contenedorFavoritas.visibility = View.GONE
@@ -918,72 +1024,63 @@ class MainActivity : AppCompatActivity() {
             Color.WHITE
         }
 
-        val colorWidgetParsed = try {
-            Color.parseColor(colorWidget)
-        } catch (_: Exception) {
-            Color.WHITE
-        }
-
         val tamanoIconoPx = dpToPx(tamanoIconoFavoritoDp)
+        val tamanoCajaFav = tamanoIconoPx + dpToPx(8)
 
         fun crearVistaFavorita(nombreApp: String): View {
             val icono = prepararIconoSegunEstilo(todasLasAppsInstaladas[nombreApp], colorBase, tamanoIconoPx)
-            return if (estiloIconos == "ocultar" || icono == null) {
-                TextView(this).apply {
+            val contenedorItem = FrameLayout(this).apply {
+                layoutParams = LinearLayout.LayoutParams(tamanoCajaFav, tamanoCajaFav)
+                isClickable = true
+                isFocusable = true
+                setOnClickListener { abrirApp(nombreApp) }
+                setOnLongClickListener {
+                    mostrarMenuContextualApp(nombreApp)
+                    true
+                }
+            }
+
+            if (estiloIconos == "ocultar" || icono == null) {
+                val tv = TextView(this).apply {
                     text = nombreApp
                     textSize = tamanoFuenteListas + 1f
                     setTypeface(familiaFuente, Typeface.NORMAL)
                     setTextColor(colorBase)
                     gravity = Gravity.CENTER
                     maxLines = 1
-                    isClickable = true
-                    isFocusable = true
-                    setPadding(dpToPx(6), dpToPx(10), dpToPx(6), dpToPx(10))
-                    setOnClickListener { abrirApp(nombreApp) }
+                    layoutParams = FrameLayout.LayoutParams(
+                        FrameLayout.LayoutParams.WRAP_CONTENT,
+                        FrameLayout.LayoutParams.WRAP_CONTENT,
+                        Gravity.CENTER
+                    )
                 }
+                contenedorItem.addView(tv)
             } else {
-                ImageView(this).apply {
+                val img = ImageView(this).apply {
                     setImageDrawable(icono)
                     scaleType = ImageView.ScaleType.FIT_CENTER
                     contentDescription = nombreApp
-                    isClickable = true
-                    isFocusable = true
-                    layoutParams = LinearLayout.LayoutParams(tamanoIconoPx, tamanoIconoPx)
-                    setOnClickListener { abrirApp(nombreApp) }
+                    layoutParams = FrameLayout.LayoutParams(tamanoIconoPx, tamanoIconoPx, Gravity.CENTER)
                 }
+                contenedorItem.addView(img)
             }
+
+            if (tieneNotificacionActiva(nombreApp)) {
+                contenedorItem.addView(crearPuntitoNotificacion(colorBase))
+            }
+
+            return contenedorItem
         }
 
-        fun agregarEspaciadorFlexible() {
-            contenedorFavoritas.addView(
-                View(this).apply {
-                    layoutParams = LinearLayout.LayoutParams(0, 1, 1f)
-                }
-            )
-        }
-
-        agregarEspaciadorFlexible()
         for (i in listaFavs.indices) {
             contenedorFavoritas.addView(crearVistaFavorita(listaFavs[i]))
-            agregarEspaciadorFlexible()
-        }
-
-        if (parent != null && indiceFavoritas >= 0) {
-            val lineaInferior = LineaTrazoPlumaView(
-                context = this,
-                colorWidget = colorWidgetParsed,
-                alfa = 65
-            ).apply {
-                layoutParams = LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    dpToPx(5)
-                ).apply {
-                    topMargin = dpToPx(10)
-                    bottomMargin = dpToPx(12)
-                }
+            if (i < listaFavs.lastIndex) {
+                contenedorFavoritas.addView(
+                    View(this).apply {
+                        layoutParams = LinearLayout.LayoutParams(0, 1, 1f)
+                    }
+                )
             }
-            parent.addView(lineaInferior, indiceFavoritas + 1)
-            separadorFavoritas = lineaInferior
         }
     }
 
@@ -1000,7 +1097,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         txtRelojWidget = if (tipoReloj == "analogico") {
-            val tamanoRelojPx = dpToPx(156)
+            val tamanoRelojPx = dpToPx(152)
             RelojConstelacionSinSegundero(
                 context = this,
                 colorWidget = colorWidgetParsed
@@ -1008,8 +1105,6 @@ class MainActivity : AppCompatActivity() {
                 id = R.id.txtRelojWidget
                 layoutParams = LinearLayout.LayoutParams(tamanoRelojPx, tamanoRelojPx).apply {
                     gravity = Gravity.CENTER
-                    topMargin = dpToPx(6)
-                    bottomMargin = dpToPx(6)
                 }
             }
         } else {
@@ -1024,8 +1119,6 @@ class MainActivity : AppCompatActivity() {
                     LinearLayout.LayoutParams.WRAP_CONTENT
                 ).apply {
                     gravity = Gravity.CENTER
-                    topMargin = dpToPx(6)
-                    bottomMargin = dpToPx(6)
                 }
             }
         }
@@ -1061,16 +1154,40 @@ class MainActivity : AppCompatActivity() {
             isClickable = true
             isFocusable = true
             setOnClickListener { abrirApp(nombre) }
+            setOnLongClickListener {
+                mostrarMenuContextualApp(nombre)
+                true
+            }
 
             if (estiloIconos != "ocultar" && icono != null) {
+                val cajaImg = FrameLayout(this@MainActivity).apply {
+                    val cajaSize = tamanoIconoPx + dpToPx(6)
+                    layoutParams = LinearLayout.LayoutParams(cajaSize, cajaSize).apply {
+                        marginEnd = dpToPx(14)
+                    }
+                }
                 val img = ImageView(this@MainActivity).apply {
                     setImageDrawable(icono)
                     scaleType = ImageView.ScaleType.FIT_CENTER
-                    layoutParams = LinearLayout.LayoutParams(tamanoIconoPx, tamanoIconoPx).apply {
-                        marginEnd = dpToPx(18)
+                    layoutParams = FrameLayout.LayoutParams(tamanoIconoPx, tamanoIconoPx, Gravity.CENTER)
+                }
+                cajaImg.addView(img)
+                if (tieneNotificacionActiva(nombre)) {
+                    cajaImg.addView(crearPuntitoNotificacion(colorBase))
+                }
+                addView(cajaImg)
+            } else if (tieneNotificacionActiva(nombre)) {
+                val puntoFila = View(this@MainActivity).apply {
+                    val d = dpToPx(10)
+                    layoutParams = LinearLayout.LayoutParams(d, d).apply {
+                        marginEnd = dpToPx(10)
+                    }
+                    background = GradientDrawable().apply {
+                        shape = GradientDrawable.OVAL
+                        setColor(colorBase)
                     }
                 }
-                addView(img)
+                addView(puntoFila)
             }
 
             val tv = TextView(this@MainActivity).apply {
@@ -1114,6 +1231,10 @@ class MainActivity : AppCompatActivity() {
             isClickable = true
             isFocusable = true
             setOnClickListener { abrirApp(nombre) }
+            setOnLongClickListener {
+                mostrarMenuContextualApp(nombre)
+                true
+            }
 
             val cajaIcono = FrameLayout(this@MainActivity).apply {
                 layoutParams = LinearLayout.LayoutParams(tamanoCajaPx, tamanoCajaPx).apply {
@@ -1154,6 +1275,10 @@ class MainActivity : AppCompatActivity() {
                 cajaIcono.addView(inicial)
             }
 
+            if (tieneNotificacionActiva(nombre)) {
+                cajaIcono.addView(crearPuntitoNotificacion(colorBase))
+            }
+
             addView(cajaIcono)
 
             if (mostrarNombre) {
@@ -1177,8 +1302,8 @@ class MainActivity : AppCompatActivity() {
 
     private fun renderizarCuadriculaSoloIconos(apps: List<String>, mostrarNombre: Boolean) {
         val cols = columnasCuadricula.coerceIn(2, 6)
-        val anchoDisponiblePx = (resources.displayMetrics.widthPixels - dpToPx(40)).coerceAtLeast(dpToPx(180))
-        val anchoCeldaPx = (anchoDisponiblePx / cols).coerceAtLeast(dpToPx(56))
+        val anchoDisponiblePx = (resources.displayMetrics.widthPixels - dpToPx(64)).coerceAtLeast(dpToPx(180))
+        val anchoCeldaPx = (anchoDisponiblePx / cols).coerceAtLeast(dpToPx(52))
 
         var indice = 0
         while (indice < apps.size) {
@@ -1319,51 +1444,9 @@ class MainActivity : AppCompatActivity() {
         handler.removeCallbacks(runnableFecha)
     }
 
-    private class LineaTrazoPlumaView(
-        context: Context,
-        colorWidget: Int,
-        alfa: Int = 65
-    ) : View(context) {
-
-        private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.argb(
-                alfa.coerceIn(0, 255),
-                Color.red(colorWidget),
-                Color.green(colorWidget),
-                Color.blue(colorWidget)
-            )
-            style = Paint.Style.FILL
-        }
-
-        private val path = Path()
-
-        override fun onDraw(canvas: Canvas) {
-            super.onDraw(canvas)
-            val w = width.toFloat()
-            val h = height.toFloat()
-            if (w <= 0f || h <= 0f) return
-
-            val cy = h / 2f
-            val mitadFin = dp(0.18f)
-            val mitadCentro = min(h * 0.25f, dp(0.65f))
-
-            path.reset()
-            path.moveTo(0f, cy - mitadFin)
-            path.quadTo(w * 0.5f, cy - mitadCentro, w, cy - mitadFin)
-            path.lineTo(w, cy + mitadFin)
-            path.quadTo(w * 0.5f, cy + mitadCentro, 0f, cy + mitadFin)
-            path.close()
-
-            canvas.drawPath(path, paint)
-        }
-
-        private fun dp(valor: Float): Float {
-            return TypedValue.applyDimension(
-                TypedValue.COMPLEX_UNIT_DIP,
-                valor,
-                resources.displayMetrics
-            )
-        }
+    companion object {
+        const val ACTION_NOTIFICACIONES_ACTUALIZADAS = "com.ilmer.shellscreen.NOTIFICACIONES_ACTUALIZADAS"
+        const val EXTRA_PAQUETES_ACTIVOS = "paquetes_activos"
     }
 
     private class RelojDigitalConSegundosChicos(
@@ -1374,14 +1457,14 @@ class MainActivity : AppCompatActivity() {
 
         private val txtHoraMinuto = TextView(context).apply {
             text = "00:00"
-            textSize = 64f
+            textSize = 60f
             setTypeface(tipoFuente, Typeface.NORMAL)
             setTextColor(colorWidget)
         }
 
         private val txtSegundos = TextView(context).apply {
             text = "00"
-            textSize = 20f
+            textSize = 18f
             setTypeface(tipoFuente, Typeface.NORMAL)
             setTextColor(
                 Color.argb(
@@ -1393,7 +1476,7 @@ class MainActivity : AppCompatActivity() {
             )
             val padStart = TypedValue.applyDimension(
                 TypedValue.COMPLEX_UNIT_DIP,
-                6f,
+                5f,
                 resources.displayMetrics
             ).toInt()
             setPadding(padStart, 0, 0, 0)

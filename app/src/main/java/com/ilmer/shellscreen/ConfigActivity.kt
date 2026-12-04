@@ -766,7 +766,7 @@ class ConfigActivity : AppCompatActivity() {
             "android" -> radioIconoAndroid.isChecked = true
             else -> radioIconoCoreScreen.isChecked = true
         }
-        val tamFav = prefs.getInt("tamanoIconoFavorito", 84).coerceIn(24, 160)
+        val tamFav = prefs.getInt("tamanoIconoFavorito", 64).coerceIn(24, 160)
         val tamVis = prefs.getInt("tamanoIconoVisibles", 40).coerceIn(16, 120)
         inputTamanoIconoFavorito.setText(tamFav.toString())
         inputTamanoIconoVisibles.setText(tamVis.toString())
@@ -844,7 +844,7 @@ class ConfigActivity : AppCompatActivity() {
                 isChecked = favoritasGuardadas.contains(nombreApp)
             }
             cbFav.setOnCheckedChangeListener { _, isChecked ->
-                if (isChecked && checksFavoritas.count { it.isChecked } > 3) {
+                if (isChecked && checksFavoritas.count { it.isChecked } > 5) {
                     cbFav.isChecked = false
                     Toast.makeText(this@ConfigActivity, getString(R.string.cfg_toast_max_favoritas), Toast.LENGTH_SHORT).show()
                 }
@@ -916,6 +916,7 @@ class ConfigActivity : AppCompatActivity() {
                 btn.setTypeface(familiaFuente, Typeface.NORMAL)
                 btn.textSize = tamanoFuenteActual
             }
+            btnSeleccionarLauncher.gravity = Gravity.START or Gravity.CENTER_VERTICAL
 
             val radios = listOf(
                 radioFondoSolido, radioFondoImagen, radioFondoDegradado,
@@ -1044,7 +1045,7 @@ class ConfigActivity : AppCompatActivity() {
 
         prefs.putBoolean("buscarEnTodas", checkBuscarEnTodas.isChecked)
 
-        val favs = checksFavoritas.filter { it.isChecked }.map { it.text.toString() }.toSet()
+        val favs = checksFavoritas.filter { it.isChecked }.map { it.text.toString() }.take(5).toSet()
         prefs.putStringSet("appsFavoritas", favs)
 
         val pantalla = checksPantalla.filter { it.isChecked }.map { it.text.toString() }.toSet()
